@@ -25,13 +25,18 @@ const groups={
   ['openBookRemainder','/lesson1-book-remaining.html'],
   ['openLesson2BookHomework','/lesson2-book-homework.html'],
   ['openLecture5BookHomework','/lecture5-book-homework.html'],
-  ['openLesson3BookHomework','/lecture1-homework.html?workshop=third-secondary-term-2-lesson-3-book-homework']
+  ['openLesson3BookHomework','/lecture1-homework.html?workshop=third-secondary-term-2-lesson-3-book-homework'],
+  ['openLesson4GalvanometerHomework','/lecture1-homework.html?workshop=third-secondary-term-2-lesson-4-galvanometer-homework'],
+  ['openLesson4AmmeterHomework','/lecture1-homework.html?workshop=third-secondary-term-2-lesson-4-ammeter-homework'],
+  ['openLesson4VoltmeterHomework','/lecture1-homework.html?workshop=third-secondary-term-2-lesson-4-voltmeter-homework'],
+  ['openLesson4OhmmeterHomework','/lecture1-homework.html?workshop=third-secondary-term-2-lesson-4-ohmmeter-homework']
  ]
 };
 test('Chapter 2 activities use the existing eligible launchers',()=>{
  const sources=nav.slice(nav.indexOf('const availableSources=['),nav.indexOf('];',nav.indexOf('const availableSources=['))+2);
  for(const [id] of Object.values(groups).flat()){
-  assert.ok(loader.replaceAll('\\"','"').includes(`id="${id}"`),`missing launcher ${id}`);
+  if(id.startsWith('openLesson4'))assert.ok(loader.includes(JSON.stringify(id)),`missing launcher ${id}`);
+  else assert.ok(loader.replaceAll('\\"','"').includes(`id="${id}"`),`missing launcher ${id}`);
   assert.ok(sources.includes('"'+id+'"'),`the workspace does not watch ${id}`);
  }
  assert.match(base,/student-workspace-navigation-v1\.js\?v=\d{8}-[a-z0-9-]+/);
@@ -63,7 +68,9 @@ const fakeSupabase=String.raw`export function createClient(){
    if(name==='paper-homework'&&body?.action==='ping'){
     const pending=body.workshop_slug==='third-secondary-term-2-lecture-5-book-homework'&&new URL(location.href).searchParams.has('pending_homework');
     const pendingL3=body.workshop_slug==='third-secondary-term-2-lesson-3-book-homework'&&new URL(location.href).searchParams.has('pending_l3_homework');
-    return {data:{ok:!pending&&!pendingL3,available:!pending&&!pendingL3,workshop:{slug:body.workshop_slug}}};
+    const pendingOhmmeter=body.workshop_slug==='third-secondary-term-2-lesson-4-ohmmeter-homework'&&new URL(location.href).searchParams.has('pending_l3_homework');
+    const available=!pending&&!pendingL3&&!pendingOhmmeter;
+    return {data:{ok:available,available,workshop:{slug:body.workshop_slug}}};
    }
    if(name==='student-honor-board'&&body?.action==='home_progress'){
     const mode=new URL(location.href).searchParams.get('home_case');
@@ -202,7 +209,7 @@ test('real browser: Chapter 2 groups the eligible activities and opens their ori
     await summary.press('Enter');
     assert.equal(await disclosure.locator('[data-yr-source]:visible').count(),0);
     for(const [id,path] of normalEntries){
-     const isLastRoute=group==='homework'&&id==='openLesson3BookHomework';
+     const isLastRoute=group==='homework'&&id===normalEntries.at(-1)[0];
      await summary.click();
      await Promise.all([page.waitForURL(origin+path,{timeout:12000}),disclosure.locator(`[data-yr-source="${id}"]`).click()]);
      if(!isLastRoute)await enterChapter();
@@ -254,6 +261,8 @@ test('real browser: Chapter 2 groups the eligible activities and opens their ori
    await homework.locator('summary').click();
    await homework.locator('[data-yr-source="openLecture5BookHomework"]').waitFor({state:'visible'});
    assert.equal(await homework.locator('[data-yr-source="openLesson3BookHomework"]').count(),0);
+   await homework.locator('[data-yr-source="openLesson4VoltmeterHomework"]').waitFor({state:'visible'});
+   assert.equal(await homework.locator('[data-yr-source="openLesson4OhmmeterHomework"]').count(),0);
    for(const track of ['class','home']){
     await page.goto(origin+'/workshop.html?workshop=third-secondary-term-2-lecture-1&track='+track,{waitUntil:'domcontentloaded'});
     await page.locator('#review-only').waitFor({state:'visible'});
