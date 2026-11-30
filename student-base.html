@@ -374,19 +374,35 @@ function upgradeFractions(root=document){const nodes=[];if(root&&root.nodeType==
 const fractionObserver=new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)upgradeFractions(n)});fractionObserver.observe($('questionBox'),{childList:true,subtree:true});fractionObserver.observe($('resultDetails'),{childList:true,subtree:true});queueMicrotask(()=>upgradeFractions(document));
 function emailForCode(c){return c.trim().toLowerCase().replace(/\s+/g,'')+'@students.yrphysicspractice.com'}function showMsg(t,type='err'){$('msg').innerHTML='<div class="msg '+type+'">'+esc(t)+'</div>'}function clearMsg(){$('msg').innerHTML=''}const STUDENT_VIEWS=['loginView','dashboardView','trainingMenuView','indicatorsMenuView','availableTrainingsView','completedTrainingsView','platformIndicatorsView','commitmentView','classTestsView','assessmentCycleView','honorView','comingSoonView','practiceView','resultView','reviewView'];function showOnly(id){STUDENT_VIEWS.forEach(x=>$(x).classList.toggle('hidden',x!==id));document.dispatchEvent(new CustomEvent('yr:student-view',{detail:{id}}));window.scrollTo({top:0,behavior:'smooth'})}STUDENT_VIEWS.push('yrLearnView','yrReviewView','yrAchievementsView','yrAccountView');window.yrWorkspaceShowOnly=showOnly;
 let yrSessionRefreshInFlight=null;
-async function yrInvokeRead(name,body){
- const result=await sb.functions.invoke(name,{body});
- if(Number(result.error?.context?.status)!==401)return result;
- try{
-  if(!yrSessionRefreshInFlight){
-   yrSessionRefreshInFlight=sb.auth.refreshSession().finally(()=>{yrSessionRefreshInFlight=null});
-  }
-  const {data,error}=await yrSessionRefreshInFlight;
-  if(error||!data?.session?.access_token)return result;
-  return await sb.functions.invoke(name,{body,headers:{Authorization:'Bearer '+data.session.access_token}});
- }catch{return result}
+const yrAuthFailureMessage='تعذر التحقق من جلسة الدخول. سجّل الدخول مرة أخرى إذا استمرت المشكلة.';
+function yrRefreshAccessToken(){
+ if(!yrSessionRefreshInFlight){
+  yrSessionRefreshInFlight=sb.auth.refreshSession().then(({data,error})=>error?null:(data?.session?.access_token||null)).catch(()=>null).finally(()=>{yrSessionRefreshInFlight=null});
+ }
+ return yrSessionRefreshInFlight;
 }
-const yrAuthFailureMessage='تعذر التحقق من جلسة الدخول أو صلاحية الحساب. حاول تسجيل الدخول مرة أخرى.';
+async function yrInvokeRead(name,body){
+ const failure={data:null,error:{message:yrAuthFailureMessage,context:{status:401}}};
+ let token=null;
+ try{
+  const {data,error}=await sb.auth.getSession();
+  if(!error)token=data?.session?.access_token||null;
+ }catch{}
+ if(!token)token=await yrRefreshAccessToken();
+ if(!token)return failure;
+ const call=(accessToken)=>sb.functions.invoke(name,{body,headers:{Authorization:'Bearer '+accessToken}});
+ const result=await call(token);
+ if(Number(result.error?.context?.status)!==401)return result;
+ let next=null;
+ try{
+  const {data}=await sb.auth.getSession();
+  const current=data?.session?.access_token;
+  if(current&&current!==token)next=current;
+ }catch{}
+ if(!next)next=await yrRefreshAccessToken();
+ if(!next)return failure;
+ return await call(next);
+}
 async function fn(body){const{data,error}=await (['ping','list_sets','history','attempt_review'].includes(body?.action)?yrInvokeRead('student-practice',body):sb.functions.invoke('student-practice',{body}));if(error){if(Number(error.context?.status)===401)throw new Error(yrAuthFailureMessage);let message=error.message||'تعذر الاتصال';try{if(error.context&&typeof error.context.json==='function'){const payload=await error.context.json();message=payload?.message||payload?.error||message}}catch{}throw new Error(message)}if(data?.error)throw new Error(data.message||data.error);return data}
 async function commitmentFn(){const{data,error}=await sb.functions.invoke('student-commitment',{body:{action:'summary'}});if(error)throw new Error(error.message||'تعذر تحميل مؤشر الالتزام');if(data?.error)throw new Error(data.message||data.error);return data}
 async function classTestsFn(){const{data,error}=await sb.functions.invoke('student-class-tests',{body:{action:'summary'}});if(error)throw new Error(error.message||'تعذر تحميل اختبارات الحصص');if(data?.error)throw new Error(data.message||data.error);return data}
@@ -455,7 +471,7 @@ const rows=d.tests||[];$('testsDetails').innerHTML=rows.length?'<div class="test
 async function openClassTestsView(){clearMsg();showOnly('classTestsView');$('classTestsLoading').innerHTML='<div class="empty">جاري تحميل نتائج الاختبارات...</div>';$('classTestsLoading').classList.remove('hidden');$('classTestsContent').classList.add('hidden');try{const d=await classTestsFn();renderClassTests(d);$('classTestsLoading').classList.add('hidden');$('classTestsContent').classList.remove('hidden')}catch(e){$('classTestsLoading').innerHTML='<div class="msg err">'+esc(e.message||'تعذر تحميل اختبارات الحصص')+'</div>'}}
 
 let honorData=null,honorGrade=null,honorSelectedCycles={},honorCycleRequest=0;
-async function honorFn(cycles={}){const{data,error}=await yrInvokeRead('student-honor-board',{action:'summary',cycles});if(error)throw new Error(Number(error.context?.status)===401?yrAuthFailureMessage:(error.message||'تعذر تحميل لوحة الشرف'));if(data?.error)throw new Error(data.message||data.error);return data}
+async function honorFn(cycles={}){const{data,error}=await yrInvokeRead('student-honor-board',{action:'summary',cycles});if(error)throw new Error(Number(error.context?.status)===401?yrAuthFailureMessage:'تعذر تحميل لوحة الشرف الآن. حاول مرة أخرى.');if(data?.error)throw new Error(data.message||data.error);return data}
 async function loadHomePiece(name,action){
  const {data,error}=await yrInvokeRead(name,{action});
  if(error||data?.error)throw new Error('تعذر تحديث ملخص التقييم');
