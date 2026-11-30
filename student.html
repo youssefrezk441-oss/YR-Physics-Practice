@@ -377,6 +377,31 @@ html[data-theme="dark"] .referenceBadge{background:#052e16;color:#86efac;border-
   html=html.replace(l5BookVisibility,'||lesson3BookHomeworkAllowed'+l5BookVisibility);
   html=html.replace(l5BookPing,`const lesson3BookHomework=$('openLesson3BookHomework');if(lesson3BookHomework){lesson3BookHomework.classList.add('hidden');sb.functions.invoke('paper-homework',{body:{action:'ping',workshop_slug:'third-secondary-term-2-lesson-3-book-homework'}}).then(({data,error})=>{lesson3BookHomeworkAllowed=!error&&data?.ok===true&&data.available===true;lesson3BookHomework.classList.toggle('hidden',!lesson3BookHomeworkAllowed);renderSecondTermAccess()}).catch(()=>{lesson3BookHomeworkAllowed=false;lesson3BookHomework.classList.add('hidden');renderSecondTermAccess()})};`+l5BookPing);
   html=html.replace(l5BookLink,`const lesson3BookHomeworkLink=$('openLesson3BookHomework');if(lesson3BookHomeworkLink)lesson3BookHomeworkLink.onclick=()=>{window.location.href='./lecture1-homework.html?workshop=third-secondary-term-2-lesson-3-book-homework'};`+l5BookLink);
+  const lesson4Devices = [["openLesson4GalvanometerHomework", "third-secondary-term-2-lesson-4-galvanometer-homework", "واجب الجلفانومتر"], ["openLesson4AmmeterHomework", "third-secondary-term-2-lesson-4-ammeter-homework", "واجب الأميتر"], ["openLesson4VoltmeterHomework", "third-secondary-term-2-lesson-4-voltmeter-homework", "واجب الفولتميتر"], ["openLesson4OhmmeterHomework", "third-secondary-term-2-lesson-4-ohmmeter-homework", "واجب الأوميتر"]];
+  const deviceCards = lesson4Devices.map(([id, , title]) =>
+    `<button id="${id}" class="card studentNavCard hidden" type="button"><div class="studentNavIcon">📘</div><h3>${title}</h3><p>الدرس الرابع · اختيار من متعدد</p></button>`
+  ).join('');
+  html = html.replace(l5BookMenu, l5BookMenu + deviceCards);
+  html = html.replace(l5BookPermissions, l5BookPermissions + 'const availableLesson4Devices=new Set();');
+  html = html.replace(l5BookVisibility, '||availableLesson4Devices.size>0' + l5BookVisibility);
+  html = html.replace(l5BookPing, `
+    for (const [id, slug] of ${JSON.stringify(lesson4Devices)}) {
+      const card = $(id);
+      if (!card) continue;
+      card.onclick = () => { window.location.href = './lecture1-homework.html?workshop=' + encodeURIComponent(slug); };
+      sb.functions.invoke('paper-homework', {body:{action:'ping', workshop_slug:slug}}).then(({data,error}) => {
+        const available = !error && data?.ok === true && data.available === true;
+        if (available) availableLesson4Devices.add(slug);
+        else availableLesson4Devices.delete(slug);
+        card.classList.toggle('hidden', !available);
+        renderSecondTermAccess();
+      }).catch(() => {
+        availableLesson4Devices.delete(slug);
+        card.classList.add('hidden');
+        renderSecondTermAccess();
+      });
+    }
+  ` + l5BookPing);
   document.open();
   document.write(html);
   document.close();
