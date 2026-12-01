@@ -78,9 +78,15 @@ const fakeSupabase=String.raw`export function createClient(){
     const homework={kind:'homework',slug:'third-secondary-term-2-lecture-5-book-homework',title:'واجب القوة المغناطيسية'};
     const workshop={kind:'workshops',slug:'third-secondary-term-2-lecture-1',track:'home',title:'ورشة المحاضرة الأولى — ورشة الواجب'};
     const pending=mode==='urgent'?[{...homework,due_at:new Date(Date.now()+3600000).toISOString()},workshop]
-      :mode==='required'?[homework,workshop]:[];
+      :mode==='required'?[homework,workshop]
+      :mode==='ready'?[{...homework,remaining_choices:0,saved_choices:60}]
+      :mode==='reopened'?[workshop,{...homework,reopened:true,remaining_choices:3,saved_choices:57}]
+      :[];
+    const counts={class:{total:2,pending:0,completed:2},home:{total:2,pending:0,completed:2},book:{total:3,pending:0,completed:3},review:{total:1,pending:0,completed:1}};
+    for(const item of pending){const c=counts[item.kind==='homework'?'book':item.track];c.pending++;c.completed--}
+    const tasks={total:8,completed:8-pending.length,pending:pending.length,by_category:counts};
     return {data:{ok:true,progress:{ranked:false,attendance:{total:0},classroom_homework:{total:1,pending:0},
-      quizzes:{pending:1},homework:{submitted:3,counted:3},workshops:{completed:2,counted:2},pending}}};
+      quizzes:{pending:1},homework:{submitted:3,counted:3},workshops:{completed:2,counted:2},pending,tasks}}};
    }
    if(name==='student-ch2-mistakes'&&body?.action==='summary'){
     const all=new URL(location.href).searchParams.get('home_case')==='complete';
@@ -166,24 +172,41 @@ test('real browser: Chapter 2 groups the eligible activities and opens their ori
     await page.locator('[data-yr-panel="learning"][data-yr-chapter="2"]:visible').first().click();
    };
    const home=page.locator('#yrHomeNext');
-   for(const mode of ['review','urgent','required','complete']){
+   for(const mode of ['review','urgent','required','ready','reopened','complete']){
     await page.goto(origin+'/student.html?home_case='+mode+(legacy?'&legacy_grade=1':''),{waitUntil:'domcontentloaded'});
-    await home.getByRole('heading',{name:'خطوتك الجاية'}).waitFor({state:'visible'});
-    const key=mode==='urgent'||mode==='required'?'افتح الواجب':mode==='complete'?'عرض تفاصيل تقييمي':'كمّل تصحيح أخطائك';
-    await home.getByRole('button',{name:key,exact:true}).waitFor({state:'visible'});
-    assert.match(await home.innerText(),mode==='complete'?/صحّحت كل أخطائك/:/٦ من ١٠ أخطاء/);
+    await home.locator('.yrMissionGrid').waitFor({state:'visible'});
+    await home.locator('.yrMissionMasteryStats').waitFor({state:'visible'});
+    const book=home.locator('[data-mission-category="book"]'),klass=home.locator('[data-mission-category="class"]'),homeworkTile=home.locator('[data-mission-category="home"]');
+    const pendingCount=['urgent','required','reopened'].includes(mode)?2:mode==='ready'?1:0;
+    assert.equal(await home.locator('.yrMissionRing').getAttribute('aria-valuenow'),String(Math.round((8-pendingCount)*100/8)));
+    assert.equal(await klass.locator('.yrMissionNumber').innerText(),'0');
+    assert.equal(await book.locator('.yrMissionNumber').innerText(),pendingCount?'1':'0');
+    assert.equal(await homeworkTile.locator('.yrMissionNumber').innerText(),pendingCount===2?'1':'0');
+    assert.equal(await home.locator('.yrMissionMasteryBar').getAttribute('aria-valuenow'),mode==='complete'?'100':'60');
+    assert.equal(await home.locator('.yrMissionMasteryStats .yrMissionNumber').allTextContents().then(v=>v.join(',')),mode==='complete'?'10,10,0':'10,6,4');
     assert.match(await home.innerText(),/تقييمك مستني تسجيل سجل الحضور، درجات كويز/);
+    assert.doesNotMatch(await home.innerText(),/[٠-٩]/);
     const afterHero=await home.evaluate(el=>el.previousElementSibling.classList.contains('yrDashboardHero')&&el.getBoundingClientRect().top>=el.previousElementSibling.getBoundingClientRect().bottom);
     assert.equal(afterHero,true);
     if(mode==='required'){
-     const list=home.locator('.yrHomePending');
-     assert.equal(await list.getAttribute('open'),null);
-     await list.locator('summary').click();
-     assert.match(await list.innerText(),/ورش الحصة ٠ · ورش الواجب ١ · واجبات الكتاب ١/);
-     assert.equal(await list.getByRole('button').count(),2);
+     assert.equal(await book.getAttribute('aria-expanded'),'true');
+     assert.equal(await home.locator('.yrMissionDetail .yrMissionTask').count(),1);
+     await homeworkTile.click();
+     assert.equal(await homeworkTile.getAttribute('aria-expanded'),'true');
+     assert.match(await home.locator('.yrMissionDetail').innerText(),/ورشة المحاضرة الأولى/);
+     await klass.click();
+     assert.match(await home.locator('.yrMissionDetail').innerText(),/أنجزت جميع المطلوبات/);
     }
+    if(mode==='reopened'){
+     assert.match(await home.locator('.yrMissionNext').innerText(),/واجب القوة المغناطيسية/);
+     assert.match(await book.getAttribute('class'),/is-urgent/);
+     await home.locator('.yrMissionNext').getByRole('button',{name:'استكمل الواجب',exact:true}).waitFor({state:'visible'});
+    }
+    if(mode==='ready')await home.locator('.yrMissionNext').getByRole('button',{name:'سلّم الآن',exact:true}).waitFor({state:'visible'});
+    if(mode==='review')await home.locator('.yrMissionNext').getByRole('button',{name:'كمّل تصحيح أخطائك',exact:true}).waitFor({state:'visible'});
+    if(mode==='complete')assert.match(await home.innerText(),/أنجزت كل المطلوب منك حتى الآن/);
     if(mode==='urgent'){
-     await Promise.all([page.waitForURL(origin+'/lecture5-book-homework.html'),home.getByRole('button',{name:key,exact:true}).click()]);
+     await Promise.all([page.waitForURL(origin+'/lecture5-book-homework.html'),home.locator('.yrMissionNext').getByRole('button',{name:'ابدأ الواجب',exact:true}).click()]);
     }
    }
    await enterChapter();
