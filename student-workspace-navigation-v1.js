@@ -758,7 +758,7 @@ async function openInsights(){
  const ticket=++insightsEpoch,view=$("indicatorsMenuView");if(!view)return;
  try{
   if(!insightsController){
-   insightsLoading??=import("./student-insights-v1.js?v=20261201-insights").finally(()=>{insightsLoading=null});
+   insightsLoading??=import("./student-insights-v1.js?v=20261201-video-demo").finally(()=>{insightsLoading=null});
    const mod=await insightsLoading;
    if(ticket!==insightsEpoch||view.classList.contains("hidden")||!canThirdGrade()||!visibleStudent())return;
    insightsController??=mod.mountInsights(view);
