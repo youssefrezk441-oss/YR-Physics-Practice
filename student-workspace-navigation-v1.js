@@ -747,7 +747,7 @@ document.addEventListener("keydown",e=>{
 });
 // Independent read-only grade-three insights. One flag restores the original navigation.
 const insightsEnabled=true;
-let insightsController=null,insightsLoading=null,insightsEpoch=0;
+let insightsController=null,insightsLoading=null,insightsEpoch=0,insightsOwner=null;
 function closeInsights(){insightsEpoch++;insightsController?.close()}
 async function openInsights(){
  if(!insightsEnabled||!canThirdGrade()||!visibleStudent())return;
@@ -762,7 +762,7 @@ async function openInsights(){
   if(ticket===insightsEpoch&&!view.classList.contains("hidden"))await insightsController.open();
  }catch(e){if(ticket===insightsEpoch){insightsController?.close();console.warn("Insights unavailable",e);const msg=document.createElement("p");msg.id="yrInsightsFallback";msg.textContent="تعذر فتح المؤشرات الجديدة. الشاشات السابقة تعرض سجلات النظام القديم وقد تجمع الفصول.";view.querySelector("#yrInsightsFallback")?.remove();view.append(msg)}}
 }
-sb.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||event==="SIGNED_IN"){closeInsights();$("yrInsightsFallback")?.remove();if(event==="SIGNED_IN"&&!$("indicatorsMenuView")?.classList.contains("hidden"))queueMicrotask(()=>openInsights())}});
+sb.auth.onAuthStateChange((event,session)=>{const uid=session?.user?.id||null;if(event==="SIGNED_OUT"||(insightsOwner&&insightsOwner!==uid)){closeInsights();$("yrInsightsFallback")?.remove();}insightsOwner=uid;if(event==="SIGNED_IN"&&uid&&!$("indicatorsMenuView")?.classList.contains("hidden")&&!$("yrInsightsRoot")?.childElementCount)queueMicrotask(()=>openInsights())});
 document.addEventListener("yr:student-view",e=>{
  if(e.detail?.id==="indicatorsMenuView"&&canThirdGrade()&&insightsEnabled){$("yrInsightsFallback")?.remove();openInsights()}else{closeInsights();$("yrInsightsFallback")?.remove()}
  updateActive(e.detail?.id||"dashboardView");
