@@ -20,15 +20,15 @@ function localLoad(){try{return JSON.parse(localStorage.getItem(storageKey)||'{}
 function setNotice(message,type=''){$('notice').textContent=message;$('notice').className=`notice ${type}`.trim()}
 function groupParts(rows){const map=new Map();for(const row of rows){if(!map.has(row.question_id))map.set(row.question_id,{id:row.question_id,ref:row.question_ref,source:row.source_ref,title:row.question_title,image:row.image_path,skill:row.skill_name,order:Number(row.question_order),parts:[]});map.get(row.question_id).parts.push(row)}return [...map.values()].sort((a,b)=>a.order-b.order)}
 function requiredChoice(p){return !p.public_config?.essay_self_review}
-function missingChoice(p){return requiredChoice(p)&&answers[p.part_id]?.answer_state!=='answered'}
+function missingChoice(p){return requiredChoice(p)&&!['answered','unanswered'].includes(answers[p.part_id]?.answer_state)}
 function updateCounts(){
  const all=questions.flatMap(q=>q.parts),required=all.filter(requiredChoice),remaining=required.filter(missingChoice).length;
  $('answeredCount').textContent=required.length-remaining;$('unansweredCount').textContent=remaining;
- $('answeredCount').nextElementSibling.textContent='اختيار مجاب';
- $('unansweredCount').nextElementSibling.textContent='اختيار متبقٍ';
+ if($('answeredCount').nextElementSibling)$('answeredCount').nextElementSibling.textContent='اختيار محدد';
+ if($('unansweredCount').nextElementSibling)$('unansweredCount').nextElementSibling.textContent='اختيار متبقٍ';
  const note=document.getElementById('yrHomeworkPolicyMessage');
  if(note)note.textContent=(reopenedAt?'أُلغي تسليمك السابق لأن الواجب لم يكتمل. إجاباتك السابقة محفوظة. ':'')+
- (remaining?'متبقي '+remaining+' مطلوب اختيار من متعدد. حل جميع أسئلة الاختيار ثم سلّم الواجب. ':'اكتملت مطلوبات الاختيار من متعدد. يمكنك التسليم الآن. ')+
+ (remaining?'متبقي '+remaining+' مطلوب اختيار من متعدد. حدد إجابة أو «لم أحل هذا المطلوب» لكل سؤال ثم سلّم الواجب. ':'تم تحديد حالة كل مطلوب اختيار من متعدد. يمكنك التسليم الآن. ')+
  'المقالي اختياري على المنصة لأننا نراجعه في الحصة.';
 }
 function showHomeworkPolicy(){
@@ -36,7 +36,7 @@ function showHomeworkPolicy(){
  note.style.cssText='border:1px solid #e19b9c;border-inline-start:5px solid #b91c1c;background:#fff1f2;color:#881337;border-radius:12px;padding:12px;margin:12px 0;font-weight:700;line-height:1.7';
  $('notice').insertAdjacentElement('beforebegin',note);
  const instructions=document.querySelector('.submitBox p');
- if(instructions)instructions.textContent='لا يكفي الضغط على زر التسليم. يجب الإجابة عن جميع أسئلة الاختيار من متعدد؛ المقالي اختياري لأننا نراجعه في الحصة. إجاباتك محفوظة حتى التسليم النهائي.';
+ if(instructions)instructions.textContent='لا يكفي الضغط على زر التسليم. حدد إجابة أو «لم أحل هذا المطلوب» لكل مطلوب اختيار. غير المحلول ينتقل إلى من الغلطة للإتقان؛ المقالي اختياري لأننا نراجعه في الحصة. إجاباتك محفوظة حتى التسليم النهائي.';
 }
 function questionState(question){const states=question.parts.map(part=>answers[part.part_id]?.answer_state);return states.every(Boolean)?(states.some(v=>v==='unanswered')?'unanswered':'answered'):''}
 function renderNumbers(){$('numbers').innerHTML=questions.map((q,i)=>`<button class="${i===index?'current ':''}${questionState(q)}" data-index="${i}">${esc(q.source)}</button>`).join('');$('numbers').querySelectorAll('button').forEach(button=>button.onclick=()=>{index=Number(button.dataset.index);render()})}
@@ -57,9 +57,9 @@ function bindReviews(submission){document.querySelectorAll('[data-review]').forE
 async function finalSubmit(){
  if(submitting)return;
  const firstMissing=questions.findIndex(q=>q.parts.some(missingChoice));
- if(firstMissing>=0){index=firstMissing;render();const left=questions.flatMap(q=>q.parts).filter(missingChoice).length;setNotice('لازم تحل كل أسئلة الاختيار من متعدد قبل التسليم. متبقي '+left+' مطلوب. المقالي اختياري.','error');$('notice').scrollIntoView({behavior:'smooth',block:'center'});return;}
+ if(firstMissing>=0){index=firstMissing;render();const left=questions.flatMap(q=>q.parts).filter(missingChoice).length;setNotice('حدد إجابة أو «لم أحل هذا المطلوب» لكل مطلوب اختيار قبل التسليم. متبقي '+left+' مطلوب. المقالي اختياري.','error');$('notice').scrollIntoView({behavior:'smooth',block:'center'});return;}
  if(!navigator.onLine){setNotice('يجب الاتصال بالإنترنت لإتمام التسليم النهائي. إجاباتك محفوظة على الجهاز.','error');return}
- if(!confirm('اكتملت أسئلة الاختيار من متعدد. المقالي اختياري. هل تريد التسليم النهائي؟'))return;
+ if(!confirm('تم تحديد حالة كل مطلوب اختيار. غير المحلول ينتقل إلى من الغلطة للإتقان. المقالي اختياري. هل تريد التسليم النهائي؟'))return;
  submitting=true;$('submit').disabled=true;
  try{
   while(saving)await new Promise(resolve=>setTimeout(resolve,80));
