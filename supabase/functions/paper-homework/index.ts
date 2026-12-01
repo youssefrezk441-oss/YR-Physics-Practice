@@ -229,7 +229,7 @@ Deno.serve(async (req) => {
   try {
     if (action === "reopen_alerts") {
       const rows = await sql`
-        select w.slug,w.title,count(*) filter(where q.active and not coalesce((p.public_config->>'essay_self_review')::boolean,false) and d.answer_state is distinct from 'answered')::int as remaining
+        select w.slug,w.title,count(*) filter(where q.active and not coalesce((p.public_config->>'essay_self_review')::boolean,false) and (d.answer_state is null or d.answer_state not in ('answered','unanswered')))::int as remaining
         from private.homework_attempts a
         join private.workshop_definitions w on w.id=a.workshop_id
         join private.homework_delivery_policies policy on policy.workshop_id=w.id and policy.enabled
@@ -415,9 +415,9 @@ Deno.serve(async (req) => {
         });
         const summary = summarizeHomework(graded);
         const [deliveryPolicy] = await tx`select allow_unanswered from private.homework_delivery_policies where workshop_id=${workshop.id}::uuid`;
-        const missingChoices = graded.filter(item => item.responseKind === "auto_mcq" && item.answerState !== "answered").length;
+        const missingChoices = graded.filter(item => item.responseKind === "auto_mcq" && item.answer_state !== "answered" && item.answer_state !== "unanswered").length;
         if (deliveryPolicy?.allow_unanswered === false && missingChoices > 0)
-          throw new PaperHomeworkError(409, "homework_incomplete", `أجب عن جميع مطلوبات الاختيار من متعدد قبل التسليم. المتبقي: ${missingChoices}. المقالي اختياري ونراجعه في الحصة. إجاباتك محفوظة.`);
+          throw new PaperHomeworkError(409, "homework_incomplete", `حدد إجابة أو «لم أحل هذا المطلوب» لكل مطلوب اختيار قبل التسليم. المتبقي: ${missingChoices}. المقالي اختياري ونراجعه في الحصة. إجاباتك محفوظة.`);
         const [submission] = await tx`
           insert into private.homework_submissions (request_id, attempt_id, workshop_id, version_id, user_id, mcq_score, mcq_max_score, answered_parts, unanswered_parts)
           values (${requestId}::uuid, ${attempt.id}::uuid, ${workshop.id}::uuid, ${workshop.version_id}::uuid, ${account.user.id}::uuid,
@@ -468,7 +468,7 @@ Deno.serve(async (req) => {
     throw new PaperHomeworkError(400, "unknown_action", "العملية المطلوبة غير معروفة.");
   } catch (error) {
     if (error instanceof PaperHomeworkError) return respond(req, { error: error.code, message: error.message }, error.status);
-    if ((error as any)?.code === "P4120") return respond(req, { error: "homework_incomplete", message: "أجب عن جميع مطلوبات الاختيار من متعدد قبل التسليم. المقالي اختياري ونراجعه في الحصة. إجاباتك محفوظة." }, 409);
+    if ((error as any)?.code === "P4120") return respond(req, { error: "homework_incomplete", message: "حدد إجابة أو «لم أحل هذا المطلوب» لكل مطلوب اختيار قبل التسليم. المقالي اختياري ونراجعه في الحصة. إجاباتك محفوظة." }, 409);
     console.error("paper-homework", action, error instanceof Error ? error.message : error);
     return respond(req, { error: "server_error", message: "تعذر إتمام العملية بأمان. لم نغيّر حالة التسليم." }, 500);
   }
