@@ -8,7 +8,8 @@ const read=(path)=>readFile(new URL("../../"+path,import.meta.url),"utf8");
 test("honor edition selector requests a real server cycle ID without locally recalculating ranks",async()=>{
  const html=await read("student-base.html");
  assert.match(html,/async function honorFn\(cycles=\{\}\)/);
- assert.match(html,/body:\{action:'summary',cycles\}/);
+ assert.match(html,/yrInvokeRead\('student-honor-board',\{action:'summary',cycles\}\)/);
+ assert.match(html,/sb\.functions\.invoke\(name,\{body,headers:\{Authorization:'Bearer '\+accessToken\}\}\)/);
  assert.match(html,/function renderHonorCycleSelector\(key\)/);
  assert.match(html,/honorData\?\.available_cycles\?\.\[key\]/);
  assert.match(html,/window\.yrWorkspaceOpenHonorCycle=/);

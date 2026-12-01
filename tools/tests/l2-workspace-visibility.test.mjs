@@ -18,7 +18,8 @@ const groups={
  workshops:[
   ['openUnifiedL1Workshop','/workshop.html?workshop=third-secondary-term-2-lecture-1'],
   ['openCh2Lecture5Workshop','/workshop.html?workshop=third-secondary-term-2-lecture-5'],
-  ['openLesson1Review35','/workshop.html?workshop=third-secondary-term-2-lesson-1-review-35']
+  ['openLesson1Review35','/workshop.html?workshop=third-secondary-term-2-lesson-1-review-35'],
+  ['openCh2TorqueGalvanometerReview','/workshop.html?workshop=third-secondary-term-2-torque-galvanometer-review&track=home']
  ],
  homework:[
   ['openLecture1Homework','/lecture1-homework.html'],
@@ -47,7 +48,7 @@ const fakeSupabase=String.raw`export function createClient(){
  const profile={full_name:'طالب تجربة',student_code:'SYN-L2-001',grade_level:grade,group_code:'N3-A',center_name:'ناهيا'};
  return {
   auth:{
-   getSession:async()=>({data:{session:{user:{id:'synthetic-only',app_metadata:{role:'student'}}}}}),
+   getSession:async()=>({data:{session:{access_token:'synthetic-test-token',user:{id:'synthetic-only',app_metadata:{role:'student'}}}}}),
    signOut:async()=>({error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})
   },
   functions:{invoke:async(name,{body}={})=>{
@@ -115,7 +116,8 @@ const fakeSupabase=String.raw`export function createClient(){
    if(name==='unified-workshop'&&body?.action==='ping')return {data:{ok:true,role:'student',profile,workshops:[
     {slug:'third-secondary-term-2-lecture-1'},
     {slug:'third-secondary-term-2-lecture-5'},
-    {slug:'third-secondary-term-2-lesson-1-review-35'}
+    {slug:'third-secondary-term-2-lesson-1-review-35'},
+    {slug:'third-secondary-term-2-torque-galvanometer-review',title:'ورشة إتقان عزم الازدواج والجلفانومتر'}
    ]}};
    return {data:{ok:true}};
   }},
@@ -193,7 +195,7 @@ test('real browser: Chapter 2 groups the eligible activities and opens their ori
     const disclosure=chapter.locator(`details[data-yr-chapter-group="${group}"]`);
     const summary=disclosure.locator('summary');
     await summary.press('Enter');
-    const normalEntries=group==='workshops'?entries.filter(([id])=>id==='openLesson1Review35'):entries;
+    const normalEntries=group==='workshops'?entries.filter(([id])=>['openLesson1Review35','openCh2TorqueGalvanometerReview'].includes(id)):entries;
     assert.deepEqual(await disclosure.locator('[data-yr-source]:visible').evaluateAll(items=>items.map(item=>item.dataset.yrSource)),normalEntries.map(([id])=>id));
     if(group==='workshops'){
      assert.equal(await disclosure.locator('.yrWorkshopPair').count(),2);

@@ -11,7 +11,7 @@ const chapters={learning:"1",review:"1"};
 const availableSources=[
  "openFirstTermWorkshops","openSecondTermWorkshops",
  "openLecture3Workshop","openLecture4Workshop","openLecture5Workshop","openLecture6Workshop",
- "openUnifiedL1Workshop","openLecture1Homework","openLesson1Review35","openBookRemainder","openLesson2BookHomework","openLecture5BookHomework","openLesson3BookHomework","openLesson4GalvanometerHomework","openLesson4AmmeterHomework","openLesson4VoltmeterHomework","openLesson4OhmmeterHomework","openCh2Lecture5Workshop","openChapterMistakes","openCh2Mistakes",
+ "openUnifiedL1Workshop","openLecture1Homework","openLesson1Review35","openBookRemainder","openLesson2BookHomework","openLecture5BookHomework","openLesson3BookHomework","openLesson4GalvanometerHomework","openLesson4AmmeterHomework","openLesson4VoltmeterHomework","openLesson4OhmmeterHomework","openCh2Lecture5Workshop","openCh2TorqueGalvanometerReview","openChapterMistakes","openCh2Mistakes",
  "openB2Lesson1Workshop","openB2Lesson2Workshop","openB2Lesson1Trainings","openChapterTrainings",
  "openFoundationTrainings","openCompleted","openHonor","openIndicators","openReferences"
 ];
@@ -195,7 +195,8 @@ function refreshLearning(){
    entries:[
     ["openUnifiedL1Workshop",null,null,"⚡"],
     ["openCh2Lecture5Workshop",null,null,"🧲"],
-    ["openLesson1Review35","مراجعة الدرس الأول — السلك المستقيم (35 سؤالًا)",null,"🧲"]
+    ["openLesson1Review35","مراجعة الدرس الأول — السلك المستقيم (35 سؤالًا)",null,"🧲"],
+     ["openCh2TorqueGalvanometerReview",null,null,"🧲"]
    ]
   },openGroups);
   found+=collectChapterGroup(box,{
@@ -305,12 +306,15 @@ const activityLaunchers={
  "third-secondary-term-2-lecture-1":"openUnifiedL1Workshop",
  "third-secondary-term-2-lecture-5":"openCh2Lecture5Workshop",
  "third-secondary-term-2-lesson-1-review-35":"openLesson1Review35",
+ "third-secondary-term-2-torque-galvanometer-review":"openCh2TorqueGalvanometerReview",
  "third-secondary-term-2-lecture-1-homework":"openLecture1Homework",
  "third-secondary-term-2-lesson-1-book-remaining":"openBookRemainder",
  "third-secondary-term-2-lesson-2-book-homework":"openLesson2BookHomework",
  "third-secondary-term-2-lecture-5-book-homework":"openLecture5BookHomework",
  "third-secondary-term-2-lesson-3-book-homework":"openLesson3BookHomework"
 };
+const isMasteryReview=activity=>activity?.slug==="third-secondary-term-2-torque-galvanometer-review";
+const pendingTitle=activity=>isMasteryReview(activity)?"ورشة إتقان عزم الازدواج والجلفانومتر":activity.title;
 const homeNumber=value=>Number(value||0).toLocaleString("ar-EG");
 function requestHomeProgress(force=false){
  if(!canThirdGrade()||$("dashboardView")?.classList.contains("hidden")||homeProgressRequest)return;
@@ -348,7 +352,7 @@ function renderChapter2Home(region){
  let task;
  if(next){
   const dueTime=next.due_at?new Date(next.due_at).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Cairo"}):null;
-  task={text:dueTime?`${next.title} · موعد التسليم ${dueTime}`:next.title,label:next.kind==="homework"?"افتح الواجب":next.track==="home"?"أكمل ورشة الواجب":next.track==="class"?"أكمل ورشة الحصة":"افتح الورشة",open:()=>openPendingActivity(next)};
+  task={text:dueTime?`${pendingTitle(next)} · موعد التسليم ${dueTime}`:pendingTitle(next),label:next.kind==="homework"?"افتح الواجب":isMasteryReview(next)?"أكمل ورشة الإتقان":next.track==="home"?"أكمل ورشة الواجب":next.track==="class"?"أكمل ورشة الحصة":"افتح الورشة",open:()=>openPendingActivity(next)};
  }else if(remaining&&source("openCh2Mistakes")){
   task={text:"راجع سؤالًا غلطت فيه وحاول تحلّه من جديد.",label:"كمّل تصحيح أخطائك",open:()=>source("openCh2Mistakes")?.click()};
  }else if(pending){
@@ -367,14 +371,15 @@ function renderChapter2Home(region){
  if(pending?.length){
   const bookCount=pending.filter(item=>item.kind==="homework").length;
   const classCount=pending.filter(item=>item.kind==="workshops"&&item.track==="class").length;
-  const homeCount=pending.filter(item=>item.kind==="workshops"&&item.track==="home").length;
+  const homeCount=pending.filter(item=>item.kind==="workshops"&&item.track==="home"&&!isMasteryReview(item)).length;
+   const reviewCount=pending.filter(item=>item.kind==="workshops"&&isMasteryReview(item)).length;
   const details=document.createElement("details");details.className="yrHomePending";details.open=showingPending;
   const summary=document.createElement("summary");
-  summary.textContent=`المطلوب في الفصل الثاني · ورش الحصة ${homeNumber(classCount)} · ورش الواجب ${homeNumber(homeCount)} · واجبات الكتاب ${homeNumber(bookCount)}`;
+  summary.textContent=`المطلوب في الفصل الثاني · ورش الحصة ${homeNumber(classCount)} · ورش الواجب ${homeNumber(homeCount)} · واجبات الكتاب ${homeNumber(bookCount)}${reviewCount?` · ورش الإتقان ${homeNumber(reviewCount)}`:""}`;
   const list=document.createElement("ul");
   for(const activity of pending){
    const li=document.createElement("li"),link=document.createElement("button");
-   link.type="button";link.className="yrHomeQuietButton";link.textContent=activity.title;
+   link.type="button";link.className="yrHomeQuietButton";link.textContent=pendingTitle(activity);
    link.addEventListener("click",()=>openPendingActivity(activity));li.append(link);list.append(li);
   }
   details.append(summary,list);region.append(details);

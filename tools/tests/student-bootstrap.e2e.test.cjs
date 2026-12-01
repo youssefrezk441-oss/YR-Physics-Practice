@@ -76,7 +76,7 @@ test(
   },
 );
 const approvedStudentMockModule = `export function createClient(){return{
- auth:{getSession:async()=>({data:{session:{user:{id:'synthetic-approved',app_metadata:{role:'student'}}}}}),signOut:async()=>({error:null})},
+ auth:{getSession:async()=>({data:{session:{access_token:'synthetic-test-token',user:{id:'synthetic-approved',app_metadata:{role:'student'}}}}}),signOut:async()=>({error:null})},
  functions:{invoke:async(name,{body}={})=>{
  if(name==='student-identity'&&body?.action==='config')return{data:{ok:true,registration_enabled:true,phone_login_enabled:false,profile_enforcement_enabled:false}};
  if(name==='student-identity'&&body?.action==='me'){await new Promise(r=>setTimeout(r,700));return{data:{ok:true,review:{status:'approved',legacy_account:false},profile:{profile_schema_version:1},required_profile_schema_version:1,enforcement:false}}}

@@ -28,8 +28,11 @@ test('torque/galvanometer: one final submission, two groups, 30 original bank im
  assert.doesNotMatch(JSON.stringify(m),/"(?:correct|answer_spec|display_answer|explanation|feedback_hint|source_answer)"\s*:/);
  const source=read('workshop.js').toString();
  assert.match(source,/const isTorqueReview=requestedSlug==='third-secondary-term-2-torque-galvanometer-review'/);
- assert.match(source,/const fallbackTracks=isTorqueReview\s*\?\[\{track_key:'home',title:'ورشة الإتقان',mode:'final_submit'\}\]/);
+ assert.match(source,/:isTorqueReview\s*\?\[\{track_key:'home',title:'ورشة الإتقان',mode:'final_submit'\}\]/);
  assert.match(source,/القسمان معًا/);
+ const nav=read('student-workspace-navigation-v1.js').toString();
+ assert.match(nav,/\["openCh2TorqueGalvanometerReview",null,null,"🧲"\]/);
+ assert.match(nav,/"third-secondary-term-2-torque-galvanometer-review":"openCh2TorqueGalvanometerReview"/);
  assert.match(source,/تسليم الورشة نهائيًا/);
  assert.match(read('workshop.html').toString(),/workshop\.js\?v=20261201-torque-review-v1/);
 });
