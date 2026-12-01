@@ -46,7 +46,7 @@ function chapter2Progress(metrics:any){
   };
 }
 async function homeProgress(userId:string, groupCode:string){
-  const pending=await sql`
+  const activities=await sql`
     with activities as (
       select d.id, d.slug, d.title, d.active_version_id, d.lecture_no, v.published_at,
              case when r.due_at>=v.published_at then r.due_at end as due_at,
@@ -65,10 +65,9 @@ async function homeProgress(userId:string, groupCode:string){
            case when a.paper then a.title else a.title || ' — ' ||
              (case when t.track_key = 'home' then 'ورشة الواجب' else t.title end) end as title,
            a.due_at, case when a.paper then 'homework' else 'workshops' end as kind,
-           t.track_key as track
-    from activities a
-    left join private.workshop_tracks t on not a.paper and t.version_id=a.active_version_id
-    where (a.paper and not exists (
+           t.track_key as track,
+           (
+(a.paper and not exists (
       select 1 from private.homework_submissions s
       where s.workshop_id=a.id and s.user_id=${userId}::uuid
     )) or (not a.paper and (
@@ -85,13 +84,35 @@ async function homeProgress(userId:string, groupCode:string){
                 and w.source='initial'
             )
           ))
-    ))
+    ))) as is_pending,
+    case when a.paper and ha.status='draft' then coalesce(hp.remaining,0) end as remaining_choices,
+    case when a.paper and ha.status='draft' then coalesce(hp.saved,0) end as saved_choices,
+    case when a.paper and ha.status='draft' then exists(select 1 from private.homework_reopen_archive ra where ra.attempt_id=ha.id) else false end as reopened
+    from activities a
+    left join private.workshop_tracks t on not a.paper and t.version_id=a.active_version_id
+    left join private.homework_attempts ha on a.paper and ha.workshop_id=a.id and ha.user_id=${userId}::uuid and ha.version_id=a.active_version_id
+    left join lateral (
+      select count(*) filter(where d.answer_state is null or d.answer_state not in ('answered','unanswered'))::int remaining,
+             count(*) filter(where d.answer_state in ('answered','unanswered'))::int saved
+      from private.workshop_questions q join private.workshop_question_parts p on p.question_id=q.id
+      left join private.homework_draft_answers d on d.attempt_id=ha.id and d.part_id=p.id
+      where q.version_id=a.active_version_id and q.active and not coalesce((p.public_config->>'essay_self_review')::boolean,false)
+    ) hp on a.paper and ha.status='draft'
+    where a.paper or t.mode in ('final_submit','interactive')
     order by
       case when a.due_at<=now()+interval '2 days' then 0 when a.paper then 1 else 2 end,
       case when a.due_at<=now()+interval '2 days' then a.due_at end,
       a.lecture_no, a.published_at, a.slug,
       case when t.track_key = 'class' then 0 else 1 end
   `;
+  const pending=activities.filter(activity=>activity.is_pending);
+  const task_counts:Record<string,{total:number;completed:number;pending:number}>={class:{total:0,completed:0,pending:0},home:{total:0,completed:0,pending:0},book:{total:0,completed:0,pending:0},review:{total:0,completed:0,pending:0}};
+  for(const activity of activities){
+    const key=activity.kind==="homework"?"book":activity.slug==="third-secondary-term-2-torque-galvanometer-review"?"review":activity.track==="class"?"class":"home";
+    task_counts[key].total++;
+    task_counts[key][activity.is_pending?"pending":"completed"]++;
+  }
+  const tasks={total:activities.length,completed:activities.length-pending.length,pending:pending.length,by_category:task_counts};
   const [row]=await sql`
     select m from public.assessment_cycles c
     cross join lateral private.assessment_cycle_metrics(c.id) m
@@ -101,6 +122,7 @@ async function homeProgress(userId:string, groupCode:string){
   const m=row?.m;
   return {progress:{
     pending,
+    tasks,
     due:pending.find(activity=>{
       const time=new Date(activity.due_at).getTime();
       return time>Date.now()&&time<=Date.now()+48*60*60*1000;
