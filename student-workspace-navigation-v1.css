@@ -294,3 +294,43 @@ html[data-theme="dark"] .yrStudentApp .yrHomeChapter2 button.yrHomeQuietButton{b
  .yrStudentApp .yrHomeChapter2 .yrMissionTask button.yrMissionTaskButton{width:100%}
  .yrStudentApp .yrHomeChapter2 .yrMissionMasteryStats .yrMissionNumber{font-size:22px}
 }
+
+
+/* Standalone home entry and temporary announcement, scoped to student home. */
+#yrHomeProgress button.yrInsightsHomeCard{position:relative;display:flex;align-items:center;gap:15px;width:100%;min-width:0;overflow:hidden;border:1px solid #b3d7c4;border-radius:18px;padding:18px;background:linear-gradient(125deg,#eff9f1,#e3f3eb);color:#134b3b;text-align:start;box-shadow:0 4px 14px #0d55320d;font:inherit;cursor:pointer}
+#yrHomeProgress button.yrInsightsHomeCard:hover{border-color:#16836b;box-shadow:0 5px 17px #0d55321c}
+#yrHomeProgress .yrInsightsHomeIcon{display:grid;place-items:center;flex-shrink:0;width:62px;height:62px;border-radius:17px;background:#126b54;color:#fff}
+#yrHomeProgress .yrInsightsHomeIcon svg{width:39px;height:39px;display:block}
+#yrHomeProgress .yrInsightsHomeCopy{display:grid;gap:4px;flex:1;min-width:0}
+#yrHomeProgress .yrInsightsHomeEyebrow{color:#397960;font-size:11px;font-weight:800}
+#yrHomeProgress .yrInsightsHomeCopy strong{font-size:clamp(21px,3vw,27px);font-weight:900;color:#123e31;line-height:1.35}
+#yrHomeProgress .yrInsightsHomeCopy small{color:#376255;font-size:12px;line-height:1.6}
+#yrHomeProgress .yrInsightsHomeAction{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;color:#126b54;flex-shrink:0}
+#yrHomeProgress .yrInsightsHomeAction .yrInsightsHomeIcon{width:27px;height:27px;border-radius:50%;background:#d1eade;color:#126b54}
+#yrHomeProgress .yrInsightsHomeAction svg{width:17px;height:17px}
+#yrInsightsUpdateNotice{position:relative;display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid #d4c39a;border-radius:15px;background:#fffbef;color:#493d24;padding:16px 16px 15px;padding-inline-end:44px;margin-block:10px;min-width:0;box-sizing:border-box}
+#yrInsightsUpdateNotice .yrInsightsNoticeCopy{display:grid;gap:6px;flex:1 1 290px;min-width:0}
+#yrInsightsUpdateNotice .yrInsightsNoticeTag{font-size:11px;color:#866120;font-weight:900}
+#yrInsightsUpdateNotice strong{font-size:17px;font-weight:900;line-height:1.4}
+#yrInsightsUpdateNotice p{margin:0;font-size:13px;line-height:1.8;color:#64573b}
+#yrInsightsUpdateNotice .yrInsightsNoticeActions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#yrInsightsUpdateNotice .yrInsightsNoticePrimary,#yrInsightsUpdateNotice .yrInsightsNoticeLink{display:inline-flex;align-items:center;justify-content:center;min-height:40px;font-size:12px;font-weight:900;border-radius:9px;padding:8px 12px;text-decoration:none;cursor:pointer}
+#yrInsightsUpdateNotice .yrInsightsNoticePrimary{color:white;background:#126b54;border:1px solid #126b54}
+#yrInsightsUpdateNotice .yrInsightsNoticeLink{color:#126b54;background:transparent;border:1px solid #b5cdbb}
+#yrInsightsUpdateNotice .yrInsightsNoticeClose{position:absolute;inset-inline-end:9px;top:9px;border:0;background:transparent;color:inherit;font-size:25px;line-height:1;width:32px;height:32px;cursor:pointer}
+#yrHomeProgress .yrInsightsHomeCard:focus-visible,#yrInsightsUpdateNotice :is(button,a):focus-visible{outline:3px solid #79bf9e;outline-offset:3px}
+html[data-theme="dark"] #yrHomeProgress button.yrInsightsHomeCard{background:linear-gradient(125deg,#203e32,#233c34);color:#e6f6ed;border-color:#426b57}
+html[data-theme="dark"] #yrHomeProgress .yrInsightsHomeCopy strong{color:#eef9f1}
+html[data-theme="dark"] #yrHomeProgress .yrInsightsHomeCopy small,html[data-theme="dark"] #yrHomeProgress .yrInsightsHomeEyebrow,html[data-theme="dark"] #yrHomeProgress .yrInsightsHomeAction{color:#b2e4c8}
+html[data-theme="dark"] #yrInsightsUpdateNotice{background:#362d1e;border-color:#79613c;color:#f4e9d1}
+html[data-theme="dark"] #yrInsightsUpdateNotice p,html[data-theme="dark"] #yrInsightsUpdateNotice .yrInsightsNoticeTag{color:#e4d0a9}
+html[data-theme="dark"] #yrInsightsUpdateNotice .yrInsightsNoticeLink{color:#b2e4c8;border-color:#526b58}
+@media(max-width:600px){
+ #yrHomeProgress button.yrInsightsHomeCard{gap:10px;padding:13px}
+ #yrHomeProgress .yrInsightsHomeIcon{width:49px;height:49px;border-radius:13px}
+ #yrHomeProgress .yrInsightsHomeIcon svg{width:31px;height:31px}
+ #yrHomeProgress .yrInsightsHomeAction>span:not(.yrInsightsHomeIcon){display:none}
+ #yrHomeProgress .yrInsightsHomeAction .yrInsightsHomeIcon{width:25px;height:25px}
+ #yrHomeProgress .yrInsightsHomeAction svg{width:17px;height:17px}
+ #yrInsightsUpdateNotice{padding:13px;padding-inline-end:40px;gap:10px}
+}
