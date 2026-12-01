@@ -33,14 +33,14 @@ reopenStyle.textContent=".yrHomeworkWarning{border:1px solid #e19b9c;border-inli
 document.head.append(reopenStyle);
 function homeworkPolicyNote(){
  const p=document.createElement("p");p.className="yrHomeworkWarning";
- p.textContent="التسليم ليس مجرد الضغط على زر التسليم: يجب حل جميع أسئلة الاختيار من متعدد. المقالي اختياري على المنصة لأننا نراجعه في الحصة.";
+ p.textContent="التسليم ليس مجرد الضغط على زر التسليم: حدد إجابة أو «لم أحل هذا المطلوب» لكل سؤال اختيار من متعدد. غير المحلول ينتقل إلى من الغلطة للإتقان. المقالي اختياري على المنصة لأننا نراجعه في الحصة.";
  return p;
 }
 function buildReopenWarning(){
  if(!reopenAlerts.length)return null;
  const warning=document.createElement("section");warning.className="yrHomeworkWarning";warning.setAttribute("role","alert");
  const heading=document.createElement("strong");heading.textContent="⚠ تنبيه مهم: مطلوب إعادة تسليم "+reopenAlerts.length+" واجب";
- const description=document.createElement("p");description.textContent="أُلغي تسليم الواجبات الناقصة مع حفظ إجاباتك السابقة. أكمل كل أسئلة الاختيار من متعدد ثم سلّم من جديد. المقالي اختياري ونراجعه في الحصة.";
+ const description=document.createElement("p");description.textContent="أُلغي تسليم الواجبات الناقصة مع حفظ إجاباتك السابقة. حدد إجابة أو «لم أحل هذا المطلوب» للأسئلة المتبقية ثم سلّم من جديد. المقالي اختياري ونراجعه في الحصة.";
  warning.append(heading,description);
  for(const item of reopenAlerts){
   const button=document.createElement("button");button.type="button";
