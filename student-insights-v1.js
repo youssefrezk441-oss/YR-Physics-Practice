@@ -1,4 +1,4 @@
-import {createInsightsApi} from "./student-insights-api.js?v=20261201-insights";
+import {createInsightsApi} from "./student-insights-api.js?v=20261201-video-demo";
 import {number,format,percent,fraction,sources,resultOf,quizSummary,attendanceLabel,homeworkLabel,dateLabel} from "./student-insights-core.js?v=20261201-insights";
 
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=String(text);return n};
@@ -106,7 +106,7 @@ export function mountInsights(view){
   root.replaceChildren(selector());
   const d=detail,m=d.metrics,hero=el("section","yi-hero"),intro=el("div");intro.append(el("span","yi-kicker",d.cycle.archived?"نتيجة مؤرشفة":"التقييم الجاري"),el("h3","","مؤشر الاستعداد"),el("strong","yi-score",percent(m.readiness_score)),el("p","",m.readiness_score==null?"لم تكتمل بيانات التقييم الرسمية بعد.":d.cycle.archived?"نتيجة ثابتة محفوظة للدورة.":"مؤشر التقييم الرسمي، وليس نسبة إنجاز المهام."));
   const ring=el("div","yi-ring");ring.style.setProperty("--yi-progress",safeRate(m.readiness_score)+"%");if(number(m.readiness_score)===null)ring.classList.add("yi-unknown");ring.append(el("span","yi-number",percent(m.readiness_score)));hero.append(intro,ring);root.append(hero);
-  if(d.cycle.archived)root.append(note("ملخص التقييم مجمّد؛ تفاصيل الحصص والاختبارات من السجلات التاريخية المتاحة."));
+  if(d.details_source==="demo_only")root.append(note("بيانات عرض افتراضية — لا تُحتسب في أي تقييم أو لوحة شرف."));else if(d.cycle.archived)root.append(note("ملخص التقييم مجمّد؛ تفاصيل الحصص والاختبارات من السجلات التاريخية المتاحة."));
   else if(m.readiness_score==null){
    const why=[];if(number(m.quiz_pending)>0)why.push("درجات كويز قيد التسجيل");if(number(m.homework_unknown)>0)why.push("حالات واجب غير مسجلة");if(number(m.pending_platform_attempts)>0||number(m.pending_essay_answers)>0)why.push("مراجعات منصة معلقة");
    if(why.length)root.append(note(why.join(" · "),"yi-warn"));
