@@ -1,6 +1,7 @@
 import {mountStudentInbox} from "./beiny-beinak-entry.js?v=20261125-viewer2";
 import {syncGrade2Tabs,renderGrade2Chapter,isSecondSecondaryBaccalaureate} from "./student-grade2-learning-v3.js";
 import {sb} from "./student-identity-api.js";
+import {makeInsightsHomeCard,mountInsightsNotice} from "./student-insights-home.js?v=20261201-notice";
 /* YR student workspace — navigation adapter for the real compiled student app.
  * Uses original eligible launcher buttons; never creates bypass URLs or changes grades.
  * Chapter 1/2 mistakes and workshops remain independent; Honor editions use real server-owned assessment cycles and frozen snapshots. */
@@ -644,13 +645,14 @@ function homeNext(){
  progressContent.append(h3("أدائي وتقدّمي"));
  const indicators=makeEntry("openIndicators","مؤشراتي وتطوّر أدائي",
   canThirdGrade()&&insightsEnabled?"تابع مستواك والتزامك ونتائجك في كل فصل على حدة.":"الحضور والواجب والكويزات وتدريبات المنصة من سجلاتك الفعلية.","📊");
- if(indicators)progressContent.append(indicators);
+ if(indicators)progressContent.append(canThirdGrade()&&insightsEnabled?makeInsightsHomeCard(indicators):indicators);
  if(!canThirdGrade()||!insightsEnabled){
   const history=makeEntry("openCompleted","سجل المحاولات السابقة",
    "تصفح المحاولات بحسب الفصل، أو افتح غير المصنف إذا كانت البيانات القديمة ناقصة.","✓");
   if(history)progressContent.append(history);
  }
  progress.replaceChildren(progressContent);
+ if(canThirdGrade()&&insightsEnabled)void insightsNotice.refresh();
 }
 function refresh(){
  refreshLearning();refreshReview();refreshAchievements();homeNext();
@@ -747,6 +749,7 @@ document.addEventListener("keydown",e=>{
 });
 // Independent read-only grade-three insights. One flag restores the original navigation.
 const insightsEnabled=true;
+const insightsNotice=mountInsightsNotice({sb,eligible:()=>canThirdGrade()&&visibleStudent()&&insightsEnabled,openInsights:()=>source("openIndicators")?.click()});
 let insightsController=null,insightsLoading=null,insightsEpoch=0,insightsOwner=null;
 function closeInsights(){insightsEpoch++;insightsController?.close()}
 async function openInsights(){

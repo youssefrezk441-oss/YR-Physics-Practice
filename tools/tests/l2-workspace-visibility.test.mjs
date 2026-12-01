@@ -51,6 +51,13 @@ const fakeSupabase=String.raw`export function createClient(){
    getSession:async()=>({data:{session:{access_token:'synthetic-test-token',user:{id:'synthetic-only',app_metadata:{role:'student'}}}}}),
    signOut:async()=>({error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})
   },
+  rpc:async(name,args)=>{
+   if(name==='claim_student_insights_notice'){
+    const key='synthetic-notice-count';const count=Number(sessionStorage.getItem(key)||0);
+    if(count>=2)return {data:false};sessionStorage.setItem(key,String(count+1));return {data:true};
+   }
+   return {data:null,error:{message:'not enabled in synthetic fixture'}};
+  },
   functions:{invoke:async(name,{body}={})=>{
    if(name==='student-practice'){
     if(body?.action==='ping')return {data:{profile}};
@@ -222,7 +229,21 @@ test('real browser: Chapter 2 groups the eligible activities and opens their ori
    await page.goto(origin+'/student.html'+(legacy?'?legacy_grade=1':''),{waitUntil:'domcontentloaded'});
    await page.locator('#yrHomeProgress [data-yr-source="openIndicators"]').waitFor({state:'visible'});
    assert.equal(await page.locator('#yrHomeProgress [data-yr-source="openCompleted"]').count(),0);
-   await page.locator('#yrHomeProgress [data-yr-source="openIndicators"]').click();
+   const insightsEntry=page.locator('#yrHomeProgress [data-yr-source="openIndicators"]');
+   assert.match(await insightsEntry.getAttribute('class'),/yrInsightsHomeCard/);
+   assert.match(await insightsEntry.innerText(),/مؤشراتي/);
+   // Reset the mock counter only: production enforces its limit atomically in SQL.
+   await page.evaluate(()=>sessionStorage.removeItem('synthetic-notice-count'));
+   await page.reload({waitUntil:'domcontentloaded'});
+   const notice=page.locator('#yrInsightsUpdateNotice');
+   await notice.waitFor({state:'visible'});
+   assert.equal(await notice.locator('a').getAttribute('href'),'./beiny-beinak.html?new=1');
+   await notice.getByRole('button',{name:'إغلاق الإشعار'}).click();
+   assert.equal(await notice.count(),0);
+   await page.reload({waitUntil:'domcontentloaded'});
+   await notice.waitFor({state:'visible'});
+   await notice.getByRole('button',{name:'جرّب مؤشراتي'}).click();
+   assert.equal(await notice.count(),0);
    const insights=page.locator('#yrInsightsRoot');
    await insights.locator('.yi-score').waitFor({state:'visible'});
    assert.equal(await insights.locator('.yi-score').innerText(),'82.4%');
