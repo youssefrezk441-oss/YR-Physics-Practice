@@ -16,6 +16,66 @@ const availableSources=[
  "openFoundationTrainings","openCompleted","openHonor","openIndicators","openReferences"
 ];
 let lastArea="home",moreOpen=false,refreshQueued=false;
+const reopenSources={
+ "openLecture1Homework":"third-secondary-term-2-lecture-1-homework",
+ "openBookRemainder":"third-secondary-term-2-lesson-1-book-remaining",
+ "openLesson2BookHomework":"third-secondary-term-2-lesson-2-book-homework",
+ "openLecture5BookHomework":"third-secondary-term-2-lecture-5-book-homework",
+ "openLesson3BookHomework":"third-secondary-term-2-lesson-3-book-homework",
+ "openLesson4GalvanometerHomework":"third-secondary-term-2-lesson-4-galvanometer-homework",
+ "openLesson4AmmeterHomework":"third-secondary-term-2-lesson-4-ammeter-homework",
+ "openLesson4VoltmeterHomework":"third-secondary-term-2-lesson-4-voltmeter-homework",
+ "openLesson4OhmmeterHomework":"third-secondary-term-2-lesson-4-ohmmeter-homework"
+};
+let reopenAlerts=[],reopenAlertsAt=0,reopenAlertsLoading=false,reopenUser=null;
+const reopenStyle=document.createElement("style");
+reopenStyle.textContent=".yrHomeworkWarning{border:1px solid #e19b9c;border-inline-start:5px solid #b91c1c;background:#fff1f2;color:#881337;border-radius:12px;padding:14px;margin-block:10px;line-height:1.7}.yrHomeworkWarning strong{display:block;font-size:1.05rem}.yrHomeworkWarning p{margin:5px 0}.yrHomeworkWarning button{display:block;width:100%;margin-top:6px;text-align:start;padding:8px 12px;border:1px solid #f4b1b1;border-radius:8px;background:#fff;color:#991b1b;cursor:pointer;font:inherit}.yrHomeworkWarning button:hover{background:#ffe4e6}.yrHomeworkReopened{border:2px solid #dc2626!important}.yrHomeworkReopened small.yrReopenLabel{color:#b91c1c!important;font-weight:800}";
+document.head.append(reopenStyle);
+function homeworkPolicyNote(){
+ const p=document.createElement("p");p.className="yrHomeworkWarning";
+ p.textContent="التسليم ليس مجرد الضغط على زر التسليم: يجب حل جميع أسئلة الاختيار من متعدد. المقالي اختياري على المنصة لأننا نراجعه في الحصة.";
+ return p;
+}
+function buildReopenWarning(){
+ if(!reopenAlerts.length)return null;
+ const warning=document.createElement("section");warning.className="yrHomeworkWarning";warning.setAttribute("role","alert");
+ const heading=document.createElement("strong");heading.textContent="⚠ تنبيه مهم: مطلوب إعادة تسليم "+reopenAlerts.length+" واجب";
+ const description=document.createElement("p");description.textContent="أُلغي تسليم الواجبات الناقصة مع حفظ إجاباتك السابقة. أكمل كل أسئلة الاختيار من متعدد ثم سلّم من جديد. المقالي اختياري ونراجعه في الحصة.";
+ warning.append(heading,description);
+ for(const item of reopenAlerts){
+  const button=document.createElement("button");button.type="button";
+  button.textContent=item.title+" — "+(Number(item.remaining)>0?"متبقي "+Number(item.remaining)+" مطلوب اختيار":"أعد التسليم الآن");
+  button.onclick=()=>{location.href="./lecture1-homework.html?workshop="+encodeURIComponent(item.slug)};
+  warning.append(button);
+ }
+ return warning;
+}
+function renderReopenHome(){
+ const home=$("dashboardView");if(!home)return;
+ $("yrReopenHomeworkAlert")?.remove();
+ if(!canThirdGrade()||!visibleStudent())return;
+ const warning=buildReopenWarning();if(!warning)return;
+ warning.id="yrReopenHomeworkAlert";
+ const hero=home.querySelector(".yrDashboardHero");
+ if(hero)hero.insertAdjacentElement("afterend",warning);else home.prepend(warning);
+}
+async function requestReopenAlerts(force=false){
+ if(!canThirdGrade()||!visibleStudent()||reopenAlertsLoading)return;
+ reopenAlertsLoading=true;
+ try{
+  const {data:{session}}=await sb.auth.getSession();const uid=session?.user?.id;if(!uid)return;
+  if(reopenUser!==uid){reopenUser=uid;reopenAlerts=[];reopenAlertsAt=0;renderReopenHome();}
+  if(!force&&Date.now()-reopenAlertsAt<30000)return;
+  const {data,error}=await sb.functions.invoke("paper-homework",{body:{action:"reopen_alerts"}});
+  const {data:{session:current}}=await sb.auth.getSession();
+  if(current?.user?.id!==uid||error||!data?.ok)return;
+  reopenAlerts=Array.isArray(data.homeworks)?data.homeworks:[];reopenAlertsAt=Date.now();
+  renderReopenHome();refreshLearning();
+ }catch(e){console.warn("Homework completion alerts unavailable",e)}finally{reopenAlertsLoading=false}
+}
+sb.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"||reopenUser&&session?.user?.id!==reopenUser){reopenAlerts=[];reopenAlertsAt=0;reopenUser=null;$("yrReopenHomeworkAlert")?.remove();queueMicrotask(()=>refreshLearning());}
+});
 function source(id){
  // Legacy baccalaureate launchers must never surface on the Azhar learning path.
  if(["openB2Lesson1Workshop","openB2Lesson2Workshop","openB2Lesson1Trainings"].includes(id)
@@ -107,6 +167,13 @@ function makeEntry(id,title,detail,symbol="▤"){
  const b=document.createElement("button");
  b.type="button";b.dataset.yrSource=id;
  fillEntry(b,title||titleFrom(el,id),detail||detailFrom(el,"افتح المحتوى المتاح لحسابك"),symbol);
+ const reopened=reopenAlerts.find(item=>item.slug===reopenSources[id]);
+ if(reopened){
+  b.classList.add("yrHomeworkReopened");
+  const tag=document.createElement("small");tag.className="yrReopenLabel";
+  tag.textContent="⚠ مطلوب إعادة التسليم · "+(Number(reopened.remaining)>0?Number(reopened.remaining)+" مطلوب اختيار متبقٍ":"أكمل التسليم");
+  b.querySelector("strong")?.parentElement?.append(tag);
+ }
  b.addEventListener("click",()=>{
   const target=source(id);
   if(!target){refresh();return}
@@ -135,6 +202,11 @@ function collectChapterGroup(container,{key,title,detail,icon,entries,extra},ope
  const summary=document.createElement("summary");
  fillEntry(summary,title,detail,icon);
  const list=document.createElement("div");list.className="yrWorkspaceItems";
+ if(key==="homework"){
+  list.append(homeworkPolicyNote());
+  const alert=buildReopenWarning();
+  if(alert){list.append(alert);summary.querySelector("strong").textContent=title+" · ⚠ مطلوب استكمال "+reopenAlerts.length;}
+ }
  list.append(...items);
  if(extra)list.append(extra);
  group.append(summary,list);container.append(group);
@@ -430,9 +502,12 @@ function homeNext(){
  if(canThirdGrade()){
   region.classList.add("yrHomeChapter2");
   renderChapter2Home(region);
+  renderReopenHome();
+  requestReopenAlerts();
   requestHomeProgress();
  }else{
   region.classList.remove("yrHomeChapter2");
+  $("yrReopenHomeworkAlert")?.remove();
   const candidates=[
    "openLesson2BookHomework","openUnifiedL1Workshop","openLecture1Homework","openLecture6Workshop",
    "openLecture5Workshop","openLecture4Workshop","openLecture3Workshop",
@@ -570,8 +645,8 @@ document.addEventListener("yr:honor-editions-ready",e=>{
  honorEditionCatalog=e.detail;honorCatalogFailure=false;
  if(!$("yrAchievementsView")?.classList.contains("hidden"))renderHonorEditionCards();
 });
-window.addEventListener("pageshow",event=>{if(event.persisted)requestHomeProgress(true)});
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")requestHomeProgress()});
+window.addEventListener("pageshow",event=>{if(event.persisted){requestHomeProgress(true);requestReopenAlerts(true)}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){requestHomeProgress();requestReopenAlerts()}});
 const user=$("userBar");
 if(user)new MutationObserver(updateReady).observe(user,{attributes:true,attributeFilter:["class"]});
 const meta=$("studentProfileMeta");
