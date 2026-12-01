@@ -95,13 +95,15 @@ export function mountInsights(view){
  let root=el("div","yi-root");root.id="yrInsightsRoot";root.setAttribute("dir","rtl");view.append(root);
  let css=document.querySelector('link[data-yr-insights-css]');if(!css){css=el("link");css.rel="stylesheet";css.href="./student-insights-v1.css?v=20261201-insights";css.dataset.yrInsightsCss="1";document.head.append(css)}
  const labels=[["summary","نظرة عامة"],["attendance","الالتزام"],["tests","الاختبارات"],["platform","المنصة"]];
- function status(text,retry){root.replaceChildren(note(text));if(retry)root.append(btn("إعادة المحاولة",retry))}
- function render(){
-  if(!opened||!detail)return;
-  root.replaceChildren();
+ function selector(){
   const cycle=el("div","yi-selector");const label=el("label","","اختر الفصل أو دورة التقييم");label.htmlFor="yiCycle";
   const select=el("select");select.id="yiCycle";for(const c of catalog){const o=el("option","",c.title+(c.archived?" — مؤرشف":""));o.value=c.id;select.append(o)}select.value=selected;select.addEventListener("change",()=>loadDetail(select.value));
-  cycle.append(label,select,btn("تحديث",()=>loadDetail(selected),"yi-quiet"));root.append(cycle);
+  cycle.append(label,select,btn("تحديث",()=>loadDetail(selected),"yi-quiet"));return cycle;
+ }
+ function status(text,retry){root.replaceChildren();if(catalog.length&&selected)root.append(selector());root.append(note(text));if(retry)root.append(btn("إعادة المحاولة",retry))}
+ function render(){
+  if(!opened||!detail)return;
+  root.replaceChildren(selector());
   const d=detail,m=d.metrics,hero=el("section","yi-hero"),intro=el("div");intro.append(el("span","yi-kicker",d.cycle.archived?"نتيجة مؤرشفة":"التقييم الجاري"),el("h3","","مؤشر الاستعداد"),el("strong","yi-score",percent(m.readiness_score)),el("p","",m.readiness_score==null?"لم تكتمل بيانات التقييم الرسمية بعد.":d.cycle.archived?"نتيجة ثابتة محفوظة للدورة.":"مؤشر التقييم الرسمي، وليس نسبة إنجاز المهام."));
   const ring=el("div","yi-ring");ring.style.setProperty("--yi-progress",safeRate(m.readiness_score)+"%");if(number(m.readiness_score)===null)ring.classList.add("yi-unknown");ring.append(el("span","yi-number",percent(m.readiness_score)));hero.append(intro,ring);root.append(hero);
   if(d.cycle.archived)root.append(note("ملخص التقييم مجمّد؛ تفاصيل الحصص والاختبارات من السجلات التاريخية المتاحة."));
@@ -119,10 +121,10 @@ export function mountInsights(view){
   catch(e){if(ticket===epoch&&opened)status("تعذر تحميل الدورة المختارة. لم يتم عرض بيانات دورة أخرى بدلًا منها.",()=>loadDetail(id))}
  }
  async function open(){
-  opened=true;view.classList.add("yrInsightsActive");api.reset();const ticket=++epoch;selected=null;detail=null;catalog=[];activeTab="summary";status("جاري تحميل دورات التقييم…");
+  opened=true;view.classList.add("yrInsightsActive");view.querySelector(":scope > .studentSubGrid")?.setAttribute("hidden","");api.reset();const ticket=++epoch;selected=null;detail=null;catalog=[];activeTab="summary";status("جاري تحميل دورات التقييم…");
   try{const data=await api.catalog();if(ticket!==epoch||!opened)return;catalog=Array.isArray(data.cycles)?data.cycles:[];if(!catalog.length){status("لا توجد دورات تقييم متاحة لحسابك حاليًا.",open);return}await loadDetail(catalog[0].id)}
   catch(e){if(ticket===epoch&&opened)status("تعذر تحميل المؤشرات. حاول مرة أخرى؛ بقية المنصة تعمل بشكل مستقل.",open)}
  }
- function close(){opened=false;epoch++;api.reset();selected=null;detail=null;catalog=[];root.replaceChildren();view.classList.remove("yrInsightsActive")}
+ function close(){opened=false;epoch++;api.reset();selected=null;detail=null;catalog=[];root.replaceChildren();view.classList.remove("yrInsightsActive");view.querySelector(":scope > .studentSubGrid")?.removeAttribute("hidden")}
  return {open,close};
 }
