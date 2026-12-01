@@ -372,7 +372,7 @@ function refreshAchievements(){
   honorCatalogFailure=true;renderHonorEditionCards();
  }).finally(()=>{honorCatalogLoading=false});
 }
-let homeProgress=null,homeProgressRequest=null,homeProgressAt=0;
+let homeProgress=null,homeProgressRequest=null,homeProgressAt=0,homeProgressUser=null,homeProgressGeneration=0;
 const chapter2Cycle="CHAPTER2-2026-G3-01";
 const activityLaunchers={
  "third-secondary-term-2-lecture-1":"openUnifiedL1Workshop",
@@ -383,24 +383,41 @@ const activityLaunchers={
  "third-secondary-term-2-lesson-1-book-remaining":"openBookRemainder",
  "third-secondary-term-2-lesson-2-book-homework":"openLesson2BookHomework",
  "third-secondary-term-2-lecture-5-book-homework":"openLecture5BookHomework",
- "third-secondary-term-2-lesson-3-book-homework":"openLesson3BookHomework"
+ "third-secondary-term-2-lesson-3-book-homework":"openLesson3BookHomework",
+ ...Object.fromEntries(Object.entries(reopenSources).map(([id,slug])=>[slug,id]))
 };
 const isMasteryReview=activity=>activity?.slug==="third-secondary-term-2-torque-galvanometer-review";
 const pendingTitle=activity=>isMasteryReview(activity)?"ورشة إتقان عزم الازدواج والجلفانومتر":activity.title;
-const homeNumber=value=>Number(value||0).toLocaleString("ar-EG");
+const homeNumber=value=>Number(value||0).toLocaleString("en-US");
+function resetHomeProgress(){
+ homeProgress=null;homeProgressAt=0;homeProgressRequest=null;homeProgressUser=null;homeProgressGeneration++;
+ const region=$("yrHomeNext");if(region){delete region.dataset.yrMissionCategory;region.replaceChildren()}
+}
+sb.auth.onAuthStateChange((event,session)=>{
+ const uid=session?.user?.id||null;
+ if(event==="SIGNED_OUT"||homeProgressUser&&homeProgressUser!==uid){resetHomeProgress();queueMicrotask(()=>{if(visibleStudent()&&canThirdGrade())homeNext()})}
+});
 function requestHomeProgress(force=false){
- if(!canThirdGrade()||$("dashboardView")?.classList.contains("hidden")||homeProgressRequest)return;
+ if(!canThirdGrade()||!visibleStudent()||$("dashboardView")?.classList.contains("hidden")||homeProgressRequest)return;
  if(!force&&Date.now()-homeProgressAt<30000)return;
  if(typeof window.yrWorkspaceLoadHomeProgress!=="function")return;
- homeProgressRequest=window.yrWorkspaceLoadHomeProgress().then(result=>{
-  homeProgress=result;
- }).catch(()=>{
-  homeProgress={unavailable:true};
+ const generation=homeProgressGeneration;
+ let request;
+ request=(async()=>{
+  const {data:{session}}=await sb.auth.getSession(),uid=session?.user?.id;
+  if(!uid||generation!==homeProgressGeneration)return;
+  if(homeProgressUser!==uid){homeProgress=null;homeProgressUser=uid;const region=$("yrHomeNext");if(region)delete region.dataset.yrMissionCategory}
+  const result=await window.yrWorkspaceLoadHomeProgress();
+  const {data:{session:current}}=await sb.auth.getSession();
+  if(generation===homeProgressGeneration&&current?.user?.id===uid)homeProgress=result;
+ })().catch(()=>{
+  if(generation===homeProgressGeneration)homeProgress={unavailable:true};
  }).finally(()=>{
-  homeProgressAt=Date.now();
-  homeProgressRequest=null;
-  if(!$("dashboardView")?.classList.contains("hidden"))homeNext();
+  if(homeProgressRequest!==request||generation!==homeProgressGeneration)return;
+  homeProgressAt=Date.now();homeProgressRequest=null;
+  if(visibleStudent()&&!$("dashboardView")?.classList.contains("hidden"))homeNext();
  });
+ homeProgressRequest=request;
 }
 function openPendingActivity(activity){
  const launch=activityLaunchers[activity.slug];
@@ -414,80 +431,170 @@ function openPendingActivity(activity){
  const route=activity.kind==="homework"?"lecture1-homework.html":"workshop.html";
  window.location.href=`./${route}?workshop=${encodeURIComponent(activity.slug)}`;
 }
+const missionCategories=[
+ {key:"class",title:"ورش الحصة",icon:"class"},
+ {key:"home",title:"ورش الواجب",icon:"home"},
+ {key:"book",title:"واجبات الكتاب",icon:"book"},
+ {key:"review",title:"ورش الإتقان",icon:"target"}
+];
+function missionElement(tag,cls,content){
+ const el=document.createElement(tag);
+ if(cls)el.className=cls;
+ if(content!=null)el.textContent=String(content);
+ return el;
+}
+function missionNumber(n){const el=missionElement("bdi","yrMissionNumber",homeNumber(n));el.dir="ltr";return el}
+function missionIcon(key){
+ const paths={
+  class:'<path d="M3 10l9-5 9 5-9 5-9-5z"/><path d="M7 13v5c3 2 7 2 10 0v-5M21 10v5"/>',
+  home:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 10h8M8 14h8M8 18h5"/>',
+  book:'<path d="M12 6C9 3 5 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-7-1-10 2zm0 0v15"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  check:'<path d="m5 12 4 4L19 6"/>',
+  arrow:'<path d="m14 7-5 5 5 5"/>',
+  alert:'<path d="M12 3 2 20h20L12 3zM12 9v5M12 17h.01"/>'
+ };
+ const el=missionElement("span","yrMissionIcon");
+ el.setAttribute("aria-hidden","true");
+ el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(paths[key]||paths.target)+'</svg>';
+ return el;
+}
+function missionCategory(activity){return activity.kind==="homework"?"book":isMasteryReview(activity)?"review":activity.track==="class"?"class":"home"}
+function missionDue(activity){
+ const time=activity?.due_at?Date.parse(activity.due_at):NaN;
+ return Number.isFinite(time)?time:null;
+}
+function missionReady(activity){return activity?.kind==="homework"&&activity.remaining_choices!=null&&Number(activity.remaining_choices)===0&&Number(activity.saved_choices)>0}
+function missionUrgent(activity){const due=missionDue(activity);return !!activity.reopened||(due!=null&&due<Date.now())}
+function missionAction(activity){
+ if(activity.kind==="homework"){
+  if(missionReady(activity))return "سلّم الآن";
+  return activity.reopened||Number(activity.saved_choices)>0?"استكمل الواجب":"ابدأ الواجب";
+ }
+ return isMasteryReview(activity)?"افتح ورشة الإتقان":activity.track==="home"?"افتح ورشة الواجب":"افتح ورشة الحصة";
+}
+function missionStatus(activity){
+ const due=missionDue(activity);
+ const parts=[];
+ if(activity.reopened)parts.push("مطلوب إعادة التسليم");
+ if(missionReady(activity))parts.push("إجاباتك مكتملة وجاهزة للتسليم");
+ else if(activity.kind==="homework"&&activity.remaining_choices!=null&&Number(activity.saved_choices)>0)parts.push("متبقي "+homeNumber(activity.remaining_choices)+" مطلوب اختيار");
+ else if(!activity.reopened)parts.push(activity.kind==="homework"?"في انتظار الحل والتسليم":"في انتظار الإكمال");
+ if(due!=null)parts.push((due<Date.now()?"انتهى موعد التسليم: ":"موعد التسليم: ")+new Date(due).toLocaleString("ar-EG-u-nu-latn",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Cairo"}));
+ return parts.join(" · ");
+}
 function renderChapter2Home(region){
  const {assessment:a,mistakes:m,unavailable}=homeProgress||{};
- const showDetails=()=>window.yrWorkspaceOpenHonorCycle("grade3",chapter2Cycle);
- const remaining=m?Number(m.remaining||0):0;
- const showingPending=region.querySelector(".yrHomePending")?.open??false;
- const pending=Array.isArray(a?.pending)?a.pending:null;
- const next=pending?.[0];
- let task;
- if(next){
-  const dueTime=next.due_at?new Date(next.due_at).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Cairo"}):null;
-  task={text:dueTime?`${pendingTitle(next)} · موعد التسليم ${dueTime}`:pendingTitle(next),label:next.kind==="homework"?"افتح الواجب":isMasteryReview(next)?"أكمل ورشة الإتقان":next.track==="home"?"أكمل ورشة الواجب":next.track==="class"?"أكمل ورشة الحصة":"افتح الورشة",open:()=>openPendingActivity(next)};
- }else if(remaining&&source("openCh2Mistakes")){
-  task={text:"راجع سؤالًا غلطت فيه وحاول تحلّه من جديد.",label:"كمّل تصحيح أخطائك",open:()=>source("openCh2Mistakes")?.click()};
- }else if(pending){
-  task={text:"خلّصت كل واجبات وورش الفصل الثاني المتاحة ليك.",label:"عرض تفاصيل تقييمي",open:showDetails};
- }else{
-  task={text:homeProgress?(unavailable?"تعذّر تحميل ملخص تقدّمك دلوقتي.":"شوف الأنشطة المتاحة في الفصل الثاني."):"جاري تحميل خطوتك الجاية…",label:"افتح أنشطة الفصل الثاني",open:()=>{chapters.learning="2";go("learning")}};
+ const showDetails=()=>{if(typeof window.yrWorkspaceOpenHonorCycle==="function")window.yrWorkspaceOpenHonorCycle("grade3",chapter2Cycle)};
+ const pending=Array.isArray(a?.pending)?[...a.pending].sort((x,y)=>{
+  const priority=item=>item.reopened?0:missionUrgent(item)?1:2;
+  return priority(x)-priority(y)||((missionDue(x)??Infinity)-(missionDue(y)??Infinity)||0);
+ }):null;
+ const next=pending?.[0],totalTasks=Number(a?.tasks?.total),completedTasks=Number(a?.tasks?.completed);
+ const taskTotalsKnown=pending!==null&&Number.isInteger(totalTasks)&&totalTasks>=0&&Number.isInteger(completedTasks)&&completedTasks>=0&&completedTasks<=totalTasks&&completedTasks+pending.length===totalTasks;
+ const pct=taskTotalsKnown&&totalTasks>0?Math.round(completedTasks*100/totalTasks):null;
+ const remaining=m?Math.max(0,Number(m.remaining)||0):0;
+ const activeCard=region.dataset.yrMissionCategory;
+ const focusCategory=region.contains(document.activeElement)?document.activeElement?.dataset?.missionCategory:null;
+ const heading=missionElement("div","yrMissionHeading"),copy=missionElement("div","yrMissionIntro");
+ copy.append(missionElement("span","yrMissionEyebrow","رحلتك في الفصل الثاني"));
+ let headline="جاري تحميل المطلوب…",subline="بنتحقق من مهامك المتاحة.";
+ if(pending){
+  if(!pending.length){
+   headline=taskTotalsKnown&&totalTasks===0?"مستني أنشطة جديدة":"أنت على المسار الصحيح!";
+   subline=taskTotalsKnown&&totalTasks===0?"لا توجد مهام منشورة لحسابك الآن.":"أنجزت كل المطلوب منك حتى الآن.";
+  }else if(next?.reopened){headline="واجب يحتاج إعادة التسليم";subline="إجاباتك السابقة محفوظة. استكمل المطلوب فقط."}
+  else if(pending.some(missionUrgent)){headline="عندك مهام متأخرة";subline="ابدأ بالمطلوبات التي انتهى موعدها."}
+  else if(pending.length===1){headline="أوشكت على الانتهاء!";subline="متبقي لك مهمة واحدة فقط."}
+  else{headline="كل مهمة بتقرّبك لهدفك";subline="متبقي لك "+homeNumber(pending.length)+" مهام."}
+ }else if(homeProgress){headline="تعذّر تحميل المطلوب";subline="حاول تحديث البيانات بدلًا من الاعتماد على أرقام غير مؤكدة."}
+ copy.append(missionElement("h2","yrHomeNextTitle",headline),missionElement("p","",subline));
+ heading.append(copy);
+ if(pct!=null){
+  const ring=missionElement("div","yrMissionRing");ring.style.setProperty("--mission-pct",pct+"%");
+  ring.setAttribute("role","progressbar");ring.setAttribute("aria-label","نسبة إنجاز المهام المنشورة وليست درجة التقييم");
+  ring.setAttribute("aria-valuemin","0");ring.setAttribute("aria-valuemax","100");ring.setAttribute("aria-valuenow",String(pct));
+  const inner=missionElement("div","yrMissionRingInner");const number=missionNumber(pct);number.append("%");inner.append(number,missionElement("small","","إنجاز المهام"));ring.append(inner);heading.append(ring);
+  const detail=missionElement("p","yrMissionCompletion","أنجزت "+homeNumber(completedTasks)+" من "+homeNumber(totalTasks)+" مهام متاحة");copy.append(detail);
  }
- const text=document.createElement("div");
- const title=document.createElement("h2");
- title.className="yrHomeNextTitle";title.textContent="خطوتك الجاية";
- const copy=document.createElement("p");copy.textContent=task.text;
- text.append(title,copy);
- const button=document.createElement("button");button.type="button";button.textContent=task.label;
- button.addEventListener("click",task.open);
- region.replaceChildren(text,button);
- if(pending?.length){
-  const bookCount=pending.filter(item=>item.kind==="homework").length;
-  const classCount=pending.filter(item=>item.kind==="workshops"&&item.track==="class").length;
-  const homeCount=pending.filter(item=>item.kind==="workshops"&&item.track==="home"&&!isMasteryReview(item)).length;
-   const reviewCount=pending.filter(item=>item.kind==="workshops"&&isMasteryReview(item)).length;
-  const details=document.createElement("details");details.className="yrHomePending";details.open=showingPending;
-  const summary=document.createElement("summary");
-  summary.textContent=`المطلوب في الفصل الثاني · ورش الحصة ${homeNumber(classCount)} · ورش الواجب ${homeNumber(homeCount)} · واجبات الكتاب ${homeNumber(bookCount)}${reviewCount?` · ورش الإتقان ${homeNumber(reviewCount)}`:""}`;
-  const list=document.createElement("ul");
-  for(const activity of pending){
-   const li=document.createElement("li"),link=document.createElement("button");
-   link.type="button";link.className="yrHomeQuietButton";link.textContent=pendingTitle(activity);
-   link.addEventListener("click",()=>openPendingActivity(activity));li.append(link);list.append(li);
+ region.replaceChildren(heading);
+ if(next){
+  const nextRow=missionElement("div","yrMissionNext"+(missionUrgent(next)?" is-urgent":""));
+  const desc=missionElement("div","yrMissionNextText");desc.append(missionElement("span","yrMissionEyebrow","خطوتك الجاية"),missionElement("strong","",pendingTitle(next)),missionElement("p","",missionStatus(next)));
+  const btn=missionElement("button","yrMissionPrimary",missionAction(next));btn.type="button";btn.addEventListener("click",()=>openPendingActivity(next));nextRow.append(desc,btn);region.append(nextRow);
+ }else if(!pending){
+  const btn=missionElement("button","yrMissionPrimary",homeProgress?"تحديث المطلوب":"عرض أنشطة الفصل الثاني");btn.type="button";
+  btn.onclick=()=>{if(homeProgress)requestHomeProgress(true);else{chapters.learning="2";go("learning")}};region.append(btn);
+ }else if(remaining&&source("openCh2Mistakes")){
+  const nextRow=missionElement("div","yrMissionNext");
+  const desc=missionElement("div","yrMissionNextText");desc.append(missionElement("span","yrMissionEyebrow","خطوتك الجاية"),missionElement("strong","","راجع أخطاءك وحاول تحلّها من جديد"));
+  const btn=missionElement("button","yrMissionPrimary","كمّل تصحيح أخطائك");btn.type="button";btn.onclick=()=>source("openCh2Mistakes")?.click();nextRow.append(desc,btn);region.append(nextRow);
+ }
+ if(pending){
+  const groups=Object.fromEntries(missionCategories.map(cat=>[cat.key,pending.filter(item=>missionCategory(item)===cat.key)]));
+  const cats=missionCategories.filter(cat=>cat.key!=="review"||groups.review.length||Number(a?.tasks?.by_category?.review?.total)>0);
+  const top=missionElement("div","yrMissionSectionHead");top.append(missionElement("strong","","المتبقي عليك"),missionElement("small","","اضغط على القسم لعرض المهام"));region.append(top);
+  const grid=missionElement("div","yrMissionGrid");grid.dataset.columns=String(cats.length);
+  const detail=missionElement("div","yrMissionDetail");detail.id="yrMissionTaskDetail";
+  const chosen=activeCard!==undefined?activeCard:next?missionCategory(next):"";
+  const tileButtons=new Map();
+  function selectCategory(key,force=false){
+   const selected=force?key:(region.dataset.yrMissionCategory===key?"":key);
+   region.dataset.yrMissionCategory=selected;
+   for(const [id,button] of tileButtons){button.setAttribute("aria-expanded",String(id===selected));button.classList.toggle("is-selected",id===selected)}
+   detail.replaceChildren();detail.hidden=!selected;
+   if(!selected)return;
+   const cat=cats.find(item=>item.key===selected);if(!cat){detail.hidden=true;return}
+   const items=groups[selected]||[];
+   detail.append(missionElement("h3","",cat.title+" · "+homeNumber(items.length)));
+   if(!items.length){
+    const known=Number(a?.tasks?.by_category?.[selected]?.total);
+    detail.append(missionElement("p","yrMissionDone",known===0?"لا توجد مهام منشورة في هذا القسم حاليًا.":"أنجزت جميع المطلوبات في هذا القسم حتى الآن."));
+   }else for(const item of items){
+    const row=missionElement("div","yrMissionTask"+(missionUrgent(item)?" is-urgent":""));
+    const desc=missionElement("div","yrMissionTaskText");desc.append(missionElement("strong","",pendingTitle(item)),missionElement("p","",missionStatus(item)));
+    const b=missionElement("button","yrMissionTaskButton",missionAction(item));b.type="button";b.onclick=()=>openPendingActivity(item);row.append(desc,b);detail.append(row);
+   }
   }
-  details.append(summary,list);region.append(details);
+  for(const cat of cats){
+   const items=groups[cat.key],n=items.length,urgent=items.some(missionUrgent),total=Number(a?.tasks?.by_category?.[cat.key]?.total),noTasks=total===0;
+   const btn=missionElement("button","yrMissionTile "+(urgent?"is-urgent":n?"is-pending":noTasks?"is-empty":"is-done"));btn.type="button";btn.dataset.missionCategory=cat.key;
+   btn.setAttribute("aria-controls",detail.id);btn.setAttribute("aria-expanded","false");
+   btn.append(missionIcon(cat.icon),missionNumber(n),missionElement("strong","",cat.title));
+   const status=missionElement("small","yrMissionTileStatus",urgent?"يحتاج متابعة":n?"متبقي عليك":noTasks?"لا توجد مهام":"مكتملة");
+   if(!n&&!noTasks)status.prepend(missionIcon("check"));btn.append(status);btn.onclick=()=>selectCategory(cat.key);grid.append(btn);tileButtons.set(cat.key,btn);
+  }
+  region.append(grid,detail);
+  selectCategory(cats.some(cat=>cat.key===chosen)?chosen:"",true);
+  if(focusCategory)tileButtons.get(focusCategory)?.focus({preventScroll:true});
  }
  if(m&&source("openCh2Mistakes")){
-  const row=document.createElement("div");row.className="yrHomeMastery";
-  const caption=document.createElement("p");
-  const total=Number(m.total_mistakes||0),manual=Number(m.self_reviewed||0);
-  const corrected=Number(m.corrected||0);
-  let line="لسه مفيش أخطاء مسجّلة في الفصل الثاني.";
-  if(total&&remaining===0&&!manual)line="صحّحت كل أخطائك المسجّلة في الفصل الثاني.";
-  else if(total)line=`صحّحت بنفسك ${homeNumber(corrected)} من ${homeNumber(total)} أخطاء مسجّلة${manual?`، وراجعت ${homeNumber(manual)} بالتقييم الذاتي`:""}.`;
-  const heading=document.createElement("strong");heading.textContent="من الغلطة للإتقان";
-  caption.append(heading,document.createTextNode(line));
-  row.append(caption);
-  if(task.label!=="كمّل تصحيح أخطائك"&&total){
-   const review=document.createElement("button");review.type="button";review.className="yrHomeQuietButton";
-   review.textContent="عرض أخطائي";review.addEventListener("click",()=>source("openCh2Mistakes")?.click());
-   row.append(review);
-  }
+  const row=missionElement("section","yrMissionMastery"),head=missionElement("div","yrMissionSectionHead");
+  const label=missionElement("strong","yrMissionMasteryLabel");label.append(missionIcon("target"),document.createTextNode("من الغلطة للإتقان"));head.append(label);
+  const total=Math.max(0,Number(m.total_mistakes)||0),corrected=Math.max(0,Number(m.corrected)||0),manual=Math.max(0,Number(m.self_reviewed)||0),mastered=Math.min(total,corrected+manual);
+  if(total){const review=missionElement("button","yrHomeQuietButton","عرض أخطائي");review.type="button";review.onclick=()=>source("openCh2Mistakes")?.click();head.append(review)}
+  row.append(head);
+  if(total){
+   const numbers=missionElement("div","yrMissionMasteryStats");
+   for(const [name,n,cls] of [["أخطاء مسجلة",total,""],["تم إتقانها",mastered,"is-done"],["متبقية",remaining,"is-pending"]]){
+    const stat=missionElement("div",cls);stat.append(missionNumber(n),missionElement("small","",name));numbers.append(stat)
+   }
+   const percentage=Math.round(mastered*1000/total)/10;
+   const bar=missionElement("div","yrMissionMasteryBar");bar.setAttribute("role","progressbar");bar.setAttribute("aria-label","تقدّم إتقان الأخطاء");bar.setAttribute("aria-valuemin","0");bar.setAttribute("aria-valuemax","100");bar.setAttribute("aria-valuenow",String(percentage));const fill=missionElement("span","");fill.style.width=percentage+"%";bar.append(fill);
+   row.append(numbers,bar,missionElement("p","yrMissionMasteryCaption","تقدّم الإتقان: "+String(percentage)+"%"+(manual?" · منها "+homeNumber(manual)+" بالتقييم الذاتي":"")+(remaining===0?" · أحسنت!":"")));
+  }else row.append(missionElement("p","","لسه مفيش أخطاء مسجلة في الفصل الثاني."));
   region.append(row);
+ }else if(homeProgress&&unavailable&&!m){
+  region.append(missionElement("p","yrMissionUnavailable","تعذّر تحديث بيانات الإتقان حاليًا."));
  }
  if(a?.attendance&&!a.ranked){
   const notes=[];
   if(!a.attendance.total)notes.push("سجل الحضور");
-  if(a.classroom_homework.pending||!a.classroom_homework.total)notes.push("واجب الحصة");
-  if(a.quizzes.pending)notes.push("درجات كويز");
+  if(a.classroom_homework?.pending||!a.classroom_homework?.total)notes.push("واجب الحصة");
+  if(a.quizzes?.pending)notes.push("درجات كويز");
   if(notes.length){
-   const row=document.createElement("div");row.className="yrHomeAssessment";
-   const copy=document.createElement("p");copy.textContent="تقييمك مستني تسجيل "+notes.join("، ")+".";
-   row.append(copy);
-   if(task.label!=="عرض تفاصيل تقييمي"){
-    const details=document.createElement("button");details.type="button";details.className="yrHomeQuietButton";
-    details.textContent="عرض تفاصيل تقييمي";details.addEventListener("click",showDetails);row.append(details);
-   }
-   region.append(row);
+   const row=missionElement("div","yrHomeAssessment"),copy=missionElement("p","","تقييمك مستني تسجيل "+notes.join("، ")+".");
+   const button=missionElement("button","yrHomeQuietButton","عرض تفاصيل تقييمي");button.type="button";button.onclick=showDetails;row.append(copy,button);region.append(row);
   }
  }
 }
@@ -646,7 +753,7 @@ document.addEventListener("yr:honor-editions-ready",e=>{
  if(!$("yrAchievementsView")?.classList.contains("hidden"))renderHonorEditionCards();
 });
 window.addEventListener("pageshow",event=>{if(event.persisted){requestHomeProgress(true);requestReopenAlerts(true)}});
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){requestHomeProgress();requestReopenAlerts()}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){requestHomeProgress(true);requestReopenAlerts(true)}});
 const user=$("userBar");
 if(user)new MutationObserver(updateReady).observe(user,{attributes:true,attributeFilter:["class"]});
 const meta=$("studentProfileMeta");
