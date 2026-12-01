@@ -408,7 +408,8 @@ function requestHomeProgress(force=false){
   const {data:{session}}=await sb.auth.getSession(),uid=session?.user?.id;
   if(!uid||generation!==homeProgressGeneration)return;
   if(homeProgressUser!==uid){homeProgress=null;homeProgressUser=uid;const region=$("yrHomeNext");if(region)delete region.dataset.yrMissionCategory}
-  const result=await window.yrWorkspaceLoadHomeProgress();
+  const demo=session.user.app_metadata?.demo_account===true?await import("./student-video-demo.js?v=20261201-demo"):null;
+  const result=demo?.isVideoDemo(session.user)?demo.demoHome():await window.yrWorkspaceLoadHomeProgress();
   const {data:{session:current}}=await sb.auth.getSession();
   if(generation===homeProgressGeneration&&current?.user?.id===uid)homeProgress=result;
  })().catch(()=>{
