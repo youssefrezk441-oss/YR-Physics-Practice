@@ -402,6 +402,12 @@ html[data-theme="dark"] .referenceBadge{background:#052e16;color:#86efac;border-
       });
     }
   ` + l5BookPing);
+
+  // One review workshop, one submission; the two subject groups live inside the shared workspace.
+  html=html.replace(l5BookMenu,l5BookMenu+'<button id="openCh2TorqueGalvanometerReview" class="card studentNavCard hidden" type="button"><div class="studentNavIcon">🧲</div><h3>ورشة إتقان عزم الازدواج والجلفانومتر</h3><p>30 سؤالًا من البنك · قسمان · تسليم نهائي واحد</p></button>');
+  html=html.replace(l5BookPermissions,l5BookPermissions+'let ch2TorqueReviewAllowed=false;');
+  html=html.replace(l5BookVisibility,'||ch2TorqueReviewAllowed'+l5BookVisibility);
+  html=html.replace(l5BookPing,`const torqueReviewButton=$('openCh2TorqueGalvanometerReview');if(torqueReviewButton){torqueReviewButton.onclick=()=>{window.location.href='./workshop.html?workshop=third-secondary-term-2-torque-galvanometer-review&track=home'};sb.functions.invoke('unified-workshop',{body:{action:'ping'}}).then(({data,error})=>{ch2TorqueReviewAllowed=!error&&data?.ok===true&&Array.isArray(data.workshops)&&data.workshops.some(workshop=>workshop.slug==='third-secondary-term-2-torque-galvanometer-review');torqueReviewButton.classList.toggle('hidden',!ch2TorqueReviewAllowed);renderSecondTermAccess()}).catch(()=>{ch2TorqueReviewAllowed=false;torqueReviewButton.classList.add('hidden');renderSecondTermAccess()})};`+l5BookPing);
   document.open();
   document.write(html);
   document.close();

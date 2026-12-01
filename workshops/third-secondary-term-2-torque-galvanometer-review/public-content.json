@@ -1,0 +1,1208 @@
+{
+  "schema_version": 1,
+  "workshop": {
+    "slug": "third-secondary-term-2-torque-galvanometer-review",
+    "title": "ورشة إتقان عزم الازدواج والجلفانومتر",
+    "grade_level": "الصف الثالث الثانوي",
+    "academic_term": "second",
+    "lecture_no": 8,
+    "status": "draft"
+  },
+  "tracks": [
+    {
+      "key": "home",
+      "title": "ورشة الإتقان",
+      "mode": "final_submit",
+      "order": 1,
+      "policy": {
+        "require_all_answers": true,
+        "allow_review_after_submit": true,
+        "one_submission": true
+      }
+    }
+  ],
+  "skills": [
+    {
+      "id": "MAG-REVIEW-TORQUE",
+      "name": "عزم الازدواج",
+      "order": 1
+    },
+    {
+      "id": "MAG-REVIEW-GALV",
+      "name": "الجلفانومتر",
+      "order": 2
+    }
+  ],
+  "questions": [
+    {
+      "id": "BANK-L03-Q212",
+      "track": "home",
+      "order": 1,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 01 — عزم الازدواج",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L03-Q212.png",
+      "image_sha256": "17fdad9b70c137b25c18a2460aa1470a9629adeead0f4b8320c0d1887a728550",
+      "skill": "MAG-REVIEW-TORQUE",
+      "skill_name": "عزم الازدواج",
+      "difficulty": "medium",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L03-Q226",
+      "track": "home",
+      "order": 2,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 02 — عزم الازدواج",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L03-Q226.png",
+      "image_sha256": "36ac9e1ec0600e0fe61bb6721c2686b4504f0472fabe298c17b49d186490ed35",
+      "skill": "MAG-REVIEW-TORQUE",
+      "skill_name": "عزم الازدواج",
+      "difficulty": "easy",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L03-Q224",
+      "track": "home",
+      "order": 3,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 03 — عزم الازدواج",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L03-Q224.png",
+      "image_sha256": "cce3446208a7bcecb26f364d29825382c06a787401f78c3ba9c7e19379895f77",
+      "skill": "MAG-REVIEW-TORQUE",
+      "skill_name": "عزم الازدواج",
+      "difficulty": "medium",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L03-Q031",
+      "track": "home",
+      "order": 4,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 04 — عزم الازدواج",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L03-Q031.png",
+      "image_sha256": "36388d0a477b1ed4defd36a0a211694277fb25a6dd80e6df1647998e6efa060e",
+      "skill": "MAG-REVIEW-TORQUE",
+      "skill_name": "عزم الازدواج",
+      "difficulty": "medium",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L03-Q238",
+      "track": "home",
+      "order": 5,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 05 — عزم الازدواج",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L03-Q238.png",
+      "image_sha256": "d02c9e98fc54c74e97cf305846b90a3bf262d9590a9139fffcf0edc32e497635",
+      "skill": "MAG-REVIEW-TORQUE",
+      "skill_name": "عزم الازدواج",
+      "difficulty": "medium",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L03-Q036",
+      "track": "home",
+      "order": 6,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 06 — عزم الازدواج",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L03-Q036.png",
+      "image_sha256": "f54aa0029534b8d167562829329c8203519dceb80c0b8fe0157261a7233967fa",
+      "skill": "MAG-REVIEW-TORQUE",
+      "skill_name": "عزم الازدواج",
+      "difficulty": "medium",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L03-Q213",
+      "track": "home",
+      "order": 7,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 07 — عزم الازدواج",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L03-Q213.png",
+      "image_sha256": "81313ee740aaa771cbe7dcb2171eafd2befe0dd9c93abac4f77970bbc52345a5",
+      "skill": "MAG-REVIEW-TORQUE",
+      "skill_name": "عزم الازدواج",
+      "difficulty": "easy",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L03-Q125",
+      "track": "home",
+      "order": 8,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 08 — عزم الازدواج",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L03-Q125.png",
+      "image_sha256": "9776b36ac46876a4d0e25f2d9bd430692d48812819f1e4b958b6a8a3ff3af499",
+      "skill": "MAG-REVIEW-TORQUE",
+      "skill_name": "عزم الازدواج",
+      "difficulty": "medium",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L03-Q231",
+      "track": "home",
+      "order": 9,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 09 — عزم الازدواج",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L03-Q231.png",
+      "image_sha256": "a4dbb01bc2e8d2cd6946de1725bd6ad50d74bb61fce95174ceb02c7d26679d68",
+      "skill": "MAG-REVIEW-TORQUE",
+      "skill_name": "عزم الازدواج",
+      "difficulty": "medium",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L03-Q060",
+      "track": "home",
+      "order": 10,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 10 — عزم الازدواج",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L03-Q060.png",
+      "image_sha256": "05159af945911949cac172da826948134eef62cb86792eb3bc844bdc5f1df147",
+      "skill": "MAG-REVIEW-TORQUE",
+      "skill_name": "عزم الازدواج",
+      "difficulty": "easy",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L03-Q237",
+      "track": "home",
+      "order": 11,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 11 — عزم الازدواج",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L03-Q237.png",
+      "image_sha256": "0b6ced8ab5edfab78a3e351b0bd2a8d15740fa9d01c28f9e914a4c531ebdb5c8",
+      "skill": "MAG-REVIEW-TORQUE",
+      "skill_name": "عزم الازدواج",
+      "difficulty": "medium",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L03-Q077",
+      "track": "home",
+      "order": 12,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 12 — عزم الازدواج",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L03-Q077.png",
+      "image_sha256": "922240c2570c9852f7641adaf38c20008b3883cb50a1eaf4780473663f67aca2",
+      "skill": "MAG-REVIEW-TORQUE",
+      "skill_name": "عزم الازدواج",
+      "difficulty": "medium",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L03-Q217",
+      "track": "home",
+      "order": 13,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 13 — عزم الازدواج",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L03-Q217.png",
+      "image_sha256": "76b35ed2249c92168318cfe9bcf08b0baf95c2b71b7b5cc7fdf397030dddca27",
+      "skill": "MAG-REVIEW-TORQUE",
+      "skill_name": "عزم الازدواج",
+      "difficulty": "hard",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L03-Q220",
+      "track": "home",
+      "order": 14,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 14 — عزم الازدواج",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L03-Q220.png",
+      "image_sha256": "95a5608630eb1cb22ddb0ade8489a0f478e9f45f7549de38ee4e5a4e60bb9003",
+      "skill": "MAG-REVIEW-TORQUE",
+      "skill_name": "عزم الازدواج",
+      "difficulty": "medium",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L03-Q235",
+      "track": "home",
+      "order": 15,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 15 — عزم الازدواج",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L03-Q235.png",
+      "image_sha256": "60a27914d640020b40855c8696f71e9b88f7bf662b563a7da34cee7104e9269c",
+      "skill": "MAG-REVIEW-TORQUE",
+      "skill_name": "عزم الازدواج",
+      "difficulty": "hard",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L04-Q167",
+      "track": "home",
+      "order": 16,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 16 — الجلفانومتر",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L04-Q167.png",
+      "image_sha256": "2067742127bce069d1f84cf3145427689c40351b95bf8bdce5da4c21718e07db",
+      "skill": "MAG-REVIEW-GALV",
+      "skill_name": "الجلفانومتر",
+      "difficulty": "easy",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L04-Q143",
+      "track": "home",
+      "order": 17,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 17 — الجلفانومتر",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L04-Q143.png",
+      "image_sha256": "ee88a00ed535f29e148f28b3b528db70c34f34ec38f59c9bded9c3cc0efbd69e",
+      "skill": "MAG-REVIEW-GALV",
+      "skill_name": "الجلفانومتر",
+      "difficulty": "easy",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L04-Q141",
+      "track": "home",
+      "order": 18,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 18 — الجلفانومتر",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L04-Q141.png",
+      "image_sha256": "b84be5f64c4199d877c41a9b630760fab2c067e723288f48044cef006956479e",
+      "skill": "MAG-REVIEW-GALV",
+      "skill_name": "الجلفانومتر",
+      "difficulty": "easy",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L04-Q144",
+      "track": "home",
+      "order": 19,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 19 — الجلفانومتر",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L04-Q144.png",
+      "image_sha256": "d140d83d78913f89a607657be333dcd8dcfd701446e7792747951bf1791fc056",
+      "skill": "MAG-REVIEW-GALV",
+      "skill_name": "الجلفانومتر",
+      "difficulty": "easy",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L04-Q065",
+      "track": "home",
+      "order": 20,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 20 — الجلفانومتر",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L04-Q065.png",
+      "image_sha256": "5b3149a6083c24e850f4a7a52eada926bab8db6f52783c0c6467548128058c6c",
+      "skill": "MAG-REVIEW-GALV",
+      "skill_name": "الجلفانومتر",
+      "difficulty": "medium",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L04-Q164",
+      "track": "home",
+      "order": 21,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 21 — الجلفانومتر",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L04-Q164.png",
+      "image_sha256": "e31e7088f280f4fcbab9bee59171b4887c6b458d01fc4ccbaf4edee5d790058e",
+      "skill": "MAG-REVIEW-GALV",
+      "skill_name": "الجلفانومتر",
+      "difficulty": "easy",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L04-Q165",
+      "track": "home",
+      "order": 22,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 22 — الجلفانومتر",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L04-Q165.png",
+      "image_sha256": "2d104dd2283c2daf0110d34226708739ef3120e116c4cc84d32868cd28a0e57e",
+      "skill": "MAG-REVIEW-GALV",
+      "skill_name": "الجلفانومتر",
+      "difficulty": "easy",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L04-Q128",
+      "track": "home",
+      "order": 23,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 23 — الجلفانومتر",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L04-Q128.png",
+      "image_sha256": "01cfbaa6f45f2cee0d55b8ab6d460b99f1609b7542350cbd1b7e5898933f075e",
+      "skill": "MAG-REVIEW-GALV",
+      "skill_name": "الجلفانومتر",
+      "difficulty": "easy",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L04-Q075",
+      "track": "home",
+      "order": 24,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 24 — الجلفانومتر",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L04-Q075.png",
+      "image_sha256": "add951954f25e0ddcc9328db405747ae564fb5fc13d447396bb617d4280ae4ec",
+      "skill": "MAG-REVIEW-GALV",
+      "skill_name": "الجلفانومتر",
+      "difficulty": "medium",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L04-Q002",
+      "track": "home",
+      "order": 25,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 25 — الجلفانومتر",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L04-Q002.png",
+      "image_sha256": "94bcb5503677419cd4e1e266c1ef4dffb98fe43797ed1c5c182629169b21bc21",
+      "skill": "MAG-REVIEW-GALV",
+      "skill_name": "الجلفانومتر",
+      "difficulty": "medium",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L04-Q050",
+      "track": "home",
+      "order": 26,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 26 — الجلفانومتر",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L04-Q050.png",
+      "image_sha256": "46f7c7b3a188efa69ed51ab8c9c444ca0b5eef56ccee2f4afa493f10a82157d2",
+      "skill": "MAG-REVIEW-GALV",
+      "skill_name": "الجلفانومتر",
+      "difficulty": "medium",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L04-Q146",
+      "track": "home",
+      "order": 27,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 27 — الجلفانومتر",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L04-Q146.png",
+      "image_sha256": "ede70dd6347058f0c51283270825042c8843501ca72b95d9b738ec7e1ad24eb2",
+      "skill": "MAG-REVIEW-GALV",
+      "skill_name": "الجلفانومتر",
+      "difficulty": "medium",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L04-Q045",
+      "track": "home",
+      "order": 28,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 28 — الجلفانومتر",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L04-Q045.png",
+      "image_sha256": "9017b4ff72d35538e6aced09e43b1655b05aff050175b502d80f6f3ca02f30ca",
+      "skill": "MAG-REVIEW-GALV",
+      "skill_name": "الجلفانومتر",
+      "difficulty": "medium",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L04-Q166",
+      "track": "home",
+      "order": 29,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 29 — الجلفانومتر",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L04-Q166.png",
+      "image_sha256": "fcba8bd3e2347ea17150f41507b397195d6e41c35df86c64b42b9d99ac8194fd",
+      "skill": "MAG-REVIEW-GALV",
+      "skill_name": "الجلفانومتر",
+      "difficulty": "easy",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BANK-L04-Q041",
+      "track": "home",
+      "order": 30,
+      "source_kind": "original_bank_image",
+      "kind": "image",
+      "title": "سؤال 30 — الجلفانومتر",
+      "prompt": null,
+      "image": "assets/workshops/ch2-torque-galvanometer-review/BANK-L04-Q041.png",
+      "image_sha256": "bf2646af33cfa9c751ffe57d8483f113317e71cfbf015f1c78b865286123bbb7",
+      "skill": "MAG-REVIEW-GALV",
+      "skill_name": "الجلفانومتر",
+      "difficulty": "medium",
+      "parts": [
+        {
+          "key": "main",
+          "label": "اختر الإجابة الصحيحة",
+          "input_type": "mcq",
+          "options": [
+            {
+              "value": "أ",
+              "label": "الاختيار أ"
+            },
+            {
+              "value": "ب",
+              "label": "الاختيار ب"
+            },
+            {
+              "value": "ج",
+              "label": "الاختيار ج"
+            },
+            {
+              "value": "د",
+              "label": "الاختيار د"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
