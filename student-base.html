@@ -471,7 +471,7 @@ const rows=d.tests||[];$('testsDetails').innerHTML=rows.length?'<div class="test
 async function openClassTestsView(){clearMsg();showOnly('classTestsView');$('classTestsLoading').innerHTML='<div class="empty">جاري تحميل نتائج الاختبارات...</div>';$('classTestsLoading').classList.remove('hidden');$('classTestsContent').classList.add('hidden');try{const d=await classTestsFn();renderClassTests(d);$('classTestsLoading').classList.add('hidden');$('classTestsContent').classList.remove('hidden')}catch(e){$('classTestsLoading').innerHTML='<div class="msg err">'+esc(e.message||'تعذر تحميل اختبارات الحصص')+'</div>'}}
 
 let honorData=null,honorGrade=null,honorSelectedCycles={},honorCycleRequest=0;
-async function honorFn(cycles={}){const{data,error}=await yrInvokeRead('student-honor-board',{action:'summary',cycles});if(error)throw new Error(Number(error.context?.status)===401?yrAuthFailureMessage:'تعذر تحميل لوحة الشرف الآن. حاول مرة أخرى.');if(data?.error)throw new Error(data.message||data.error);return data}
+async function honorFn(cycles={}){const {data:{session}}=await sb.auth.getSession();if(session?.user?.app_metadata?.demo_account===true){const demo=await import("./student-video-demo.js?v=20261201-demo");if(demo.isVideoDemo(session.user))return demo.demoHonor(cycles)}const{data,error}=await yrInvokeRead('student-honor-board',{action:'summary',cycles});if(error)throw new Error(Number(error.context?.status)===401?yrAuthFailureMessage:'تعذر تحميل لوحة الشرف الآن. حاول مرة أخرى.');if(data?.error)throw new Error(data.message||data.error);return data}
 async function loadHomePiece(name,action){
  const {data,error}=await yrInvokeRead(name,{action});
  if(error||data?.error)throw new Error('تعذر تحديث ملخص التقييم');
@@ -771,4 +771,4 @@ async function checkProfileOnReturn(){
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void checkProfileOnReturn()});
 window.addEventListener('focus',()=>void checkProfileOnReturn());
 window.addEventListener('pageshow',e=>{if(e.persisted)void checkProfileOnReturn()});
-</script><script type="module" src="./student-account-shell.js"></script><script type="module" src="./student-workspace-navigation-v1.js?v=20261201-insights-notice"></script></body></html>
+</script><script type="module" src="./student-account-shell.js"></script><script type="module" src="./student-workspace-navigation-v1.js?v=20261201-video-demo"></script></body></html>
