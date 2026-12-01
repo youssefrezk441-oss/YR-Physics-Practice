@@ -73,6 +73,16 @@ const fakeSupabase=String.raw`export function createClient(){
     const available=!pending&&!pendingL3&&!pendingOhmmeter;
     return {data:{ok:available,available,workshop:{slug:body.workshop_slug}}};
    }
+   if(name==='student-insights'){
+    const ids=['00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000001'];
+    const cycles=[{id:ids[0],title:'الفصل الثاني',archived:false,status:'open',weights:{quizzes:40,platform:30,attendance:10,homework:10,online_homework:10,assessment_model:'chapter2_sources'}},
+     {id:ids[1],title:'الفصل الأول',archived:true,status:'frozen',weights:{quizzes:40,platform:30,attendance:10,homework:20}}];
+    if(body.action==='catalog')return {data:{ok:true,cycles}};
+    const cycle=cycles.find(c=>c.id===body.cycle_id);if(!cycle)return {data:{error:'cycle_not_available'}};
+    if(new URL(location.href).searchParams.has('insights_mismatch'))return {data:{ok:true,cycle:cycles[1],metrics:{readiness_score:99}}};
+    const modern=!cycle.archived,metrics={readiness_score:modern?82.4:71.2,attendance_rate:90,homework_rate:85,quiz_ratio:80,platform_score:75,total_sessions:modern?10:8,present:modern?9:8,absent:modern?1:0,homework_known:4,homework_unknown:0,quiz_earned:32,quiz_possible:40,quiz_scored:2,quiz_absent:1,quiz_pending:1,platform_completed:2,platform_available:3,platform_best_score_sum:150,platform_total_possible:200,online_homework_submitted:6,online_homework_available:8,online_homework_counted:6,online_homework_rate:100};
+    return {data:{ok:true,cycle,metrics,sessions:[{title:modern?'حصة الفصل الثاني فقط':'حصة الفصل الأول فقط',session_date:'2026-10-29',attendance:'present',has_homework:true,homework_status:'done'}],tests:[{test_name:modern?'كويز الفصل الثاني فقط':'كويز الفصل الأول فقط',status:'scored',score:8,max_score:10,session_date:'2026-10-29'},{test_name:'اختبار قيد التسجيل',status:'not_recorded',score:null,max_score:10},{test_name:'اختبار غياب',status:'absent',score:0,max_score:10}],comprehensive:null}};
+   }
    if(name==='student-honor-board'&&body?.action==='home_progress'){
     const mode=new URL(location.href).searchParams.get('home_case');
     const homework={kind:'homework',slug:'third-secondary-term-2-lecture-5-book-homework',title:'واجب القوة المغناطيسية'};
@@ -209,6 +219,34 @@ test('real browser: Chapter 2 groups the eligible activities and opens their ori
      await Promise.all([page.waitForURL(origin+'/lecture5-book-homework.html'),home.locator('.yrMissionNext').getByRole('button',{name:'ابدأ الواجب',exact:true}).click()]);
     }
    }
+   await page.goto(origin+'/student.html'+(legacy?'?legacy_grade=1':''),{waitUntil:'domcontentloaded'});
+   await page.locator('#yrHomeProgress [data-yr-source="openIndicators"]').waitFor({state:'visible'});
+   assert.equal(await page.locator('#yrHomeProgress [data-yr-source="openCompleted"]').count(),0);
+   await page.locator('#yrHomeProgress [data-yr-source="openIndicators"]').click();
+   const insights=page.locator('#yrInsightsRoot');
+   await insights.locator('.yi-score').waitFor({state:'visible'});
+   assert.equal(await insights.locator('.yi-score').innerText(),'82.4%');
+   assert.match(await insights.innerText(),/واجبات الكتاب/);
+   await insights.getByRole('tab',{name:'الالتزام'}).click();
+   assert.match(await insights.innerText(),/حصة الفصل الثاني فقط/);
+   assert.doesNotMatch(await insights.innerText(),/حصة الفصل الأول فقط/);
+   await insights.getByRole('tab',{name:'الاختبارات'}).click();
+   assert.match(await insights.innerText(),/كويز الفصل الثاني فقط/);
+   assert.match(await insights.innerText(),/قيد التسجيل/);
+   assert.equal(await insights.locator('.yi-absent-dot').count(),1);
+   await insights.getByRole('tab',{name:'المنصة'}).click();
+   assert.match(await insights.innerText(),/75%/);
+   assert.match(await insights.innerText(),/100%/);
+   await insights.locator('#yiCycle').selectOption('00000000-0000-4000-8000-000000000001');
+   await insights.locator('.yi-score').filter({hasText:'71.2%'}).waitFor({state:'visible'});
+   assert.doesNotMatch(await insights.innerText(),/واجبات الكتاب/);
+   await insights.getByRole('tab',{name:'الالتزام'}).click();
+   assert.match(await insights.innerText(),/حصة الفصل الأول فقط/);
+   assert.doesNotMatch(await insights.innerText(),/حصة الفصل الثاني فقط/);
+   await page.goto(origin+'/student.html?insights_mismatch=1'+(legacy?'&legacy_grade=1':''),{waitUntil:'domcontentloaded'});
+   await page.locator('#yrHomeProgress [data-yr-source="openIndicators"]').click();
+   await insights.getByText(/تعذر تحميل الدورة المختارة/).waitFor();
+   assert.doesNotMatch(await insights.innerText(),/99%/);
    await enterChapter();
    const chapter=page.locator('#yrLearningContent');
    await chapter.locator('summary', {hasText:'واجبات الفصل الثاني'}).waitFor({state:'visible',timeout:6000});

@@ -643,11 +643,13 @@ function homeNext(){
  const progressContent=document.createDocumentFragment();
  progressContent.append(h3("أدائي وتقدّمي"));
  const indicators=makeEntry("openIndicators","مؤشراتي وتطوّر أدائي",
-  "الحضور والواجب والكويزات وتدريبات المنصة من سجلاتك الفعلية.","📊");
+  canThirdGrade()&&insightsEnabled?"تابع مستواك والتزامك ونتائجك في كل فصل على حدة.":"الحضور والواجب والكويزات وتدريبات المنصة من سجلاتك الفعلية.","📊");
  if(indicators)progressContent.append(indicators);
- const history=makeEntry("openCompleted","سجل المحاولات السابقة",
-  "تصفح المحاولات بحسب الفصل، أو افتح غير المصنف إذا كانت البيانات القديمة ناقصة.","✓");
- if(history)progressContent.append(history);
+ if(!canThirdGrade()||!insightsEnabled){
+  const history=makeEntry("openCompleted","سجل المحاولات السابقة",
+   "تصفح المحاولات بحسب الفصل، أو افتح غير المصنف إذا كانت البيانات القديمة ناقصة.","✓");
+  if(history)progressContent.append(history);
+ }
  progress.replaceChildren(progressContent);
 }
 function refresh(){
@@ -743,7 +745,26 @@ document.addEventListener("keydown",e=>{
  const target=e.key==="Home"?0:e.key==="End"?tabs.length-1:(current+(e.key==="ArrowLeft"?1:-1)+tabs.length)%tabs.length;
  const peer=tabs[target];if(peer){peer.click();peer.focus()}
 });
+// Independent read-only grade-three insights. One flag restores the original navigation.
+const insightsEnabled=true;
+let insightsController=null,insightsLoading=null,insightsEpoch=0,insightsOwner=null;
+function closeInsights(){insightsEpoch++;insightsController?.close()}
+async function openInsights(){
+ if(!insightsEnabled||!canThirdGrade()||!visibleStudent())return;
+ const ticket=++insightsEpoch,view=$("indicatorsMenuView");if(!view)return;
+ try{
+  if(!insightsController){
+   insightsLoading??=import("./student-insights-v1.js?v=20261201-insights").finally(()=>{insightsLoading=null});
+   const mod=await insightsLoading;
+   if(ticket!==insightsEpoch||view.classList.contains("hidden")||!canThirdGrade()||!visibleStudent())return;
+   insightsController??=mod.mountInsights(view);
+  }
+  if(ticket===insightsEpoch&&!view.classList.contains("hidden"))await insightsController.open();
+ }catch(e){if(ticket===insightsEpoch){insightsController?.close();console.warn("Insights unavailable",e);const msg=document.createElement("p");msg.id="yrInsightsFallback";msg.textContent="تعذر فتح المؤشرات الجديدة. الشاشات السابقة تعرض سجلات النظام القديم وقد تجمع الفصول.";view.querySelector("#yrInsightsFallback")?.remove();view.append(msg)}}
+}
+sb.auth.onAuthStateChange((event,session)=>{const uid=session?.user?.id||null;if(event==="SIGNED_OUT"||(insightsOwner&&insightsOwner!==uid)){closeInsights();$("yrInsightsFallback")?.remove();}insightsOwner=uid;if(event==="SIGNED_IN"&&uid&&!$("indicatorsMenuView")?.classList.contains("hidden")&&!$("yrInsightsRoot")?.childElementCount)queueMicrotask(()=>openInsights())});
 document.addEventListener("yr:student-view",e=>{
+ if(e.detail?.id==="indicatorsMenuView"&&canThirdGrade()&&insightsEnabled){$("yrInsightsFallback")?.remove();openInsights()}else{closeInsights();$("yrInsightsFallback")?.remove()}
  updateActive(e.detail?.id||"dashboardView");
  if(e.detail?.id==="yrAchievementsView")refreshAchievements();
  if(e.detail?.id==="dashboardView")homeNext();
