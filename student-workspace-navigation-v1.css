@@ -214,3 +214,83 @@ html[data-theme="dark"] .yrStudentApp .yrHonorPendingEyebrow{color:#A4E2BF}
 .yrStudentApp .yrWorkshopPairButton small{font-size:12px;color:#587166;line-height:1.6}
 .yrStudentApp .yrWorkshopPairButton .yrWorkshopPairStatus{display:block;margin-top:auto;color:#0e5948;font-size:12px;font-weight:850;line-height:1.6}
 @media(max-width:560px){.yrStudentApp .yrWorkshopPairActions{grid-template-columns:1fr}.yrStudentApp .yrWorkshopPairButton{min-height:0}}
+
+
+/* Chapter two mission dashboard. Task completion is independent of honor scoring. */
+.yrStudentApp .yrHomeChapter2{--mission-green:#116850;--mission-green-soft:#eef8f1;--mission-amber:#976117;--mission-amber-soft:#fff8e9;--mission-red:#a52635;--mission-red-soft:#fff1f2;--mission-ring-track:#dfe9e3;display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:clamp(16px,2.4vw,25px);min-width:0;direction:rtl}
+.yrStudentApp .yrHomeChapter2 .yrMissionHeading{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0}
+.yrStudentApp .yrHomeChapter2 .yrMissionIntro{flex:1;min-width:0}
+.yrStudentApp .yrHomeChapter2 .yrMissionEyebrow{display:block;font-size:12px;font-weight:800;color:var(--yr-muted);margin-bottom:4px}
+.yrStudentApp .yrHomeChapter2 .yrHomeNextTitle{font-size:clamp(20px,2.6vw,28px);line-height:1.4;font-weight:900;color:var(--yr-deep)}
+.yrStudentApp .yrHomeChapter2 .yrMissionCompletion{font-weight:800;color:var(--mission-green);font-size:12px}
+.yrStudentApp .yrHomeChapter2 .yrMissionRing{flex:0 0 auto;width:88px;height:88px;padding:7px;border-radius:50%;background:conic-gradient(var(--mission-green) var(--mission-pct,0%),var(--mission-ring-track) 0);display:grid;place-items:center;box-sizing:border-box}
+.yrStudentApp .yrHomeChapter2 .yrMissionRingInner{width:100%;height:100%;border-radius:50%;background:var(--yr-surface,#fff);display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1.25}
+.yrStudentApp .yrHomeChapter2 .yrMissionNumber{font-family:Arial,Tahoma,sans-serif;font-variant-numeric:tabular-nums;font-weight:800;direction:ltr;unicode-bidi:isolate;line-height:1.15}
+.yrStudentApp .yrHomeChapter2 .yrMissionRing .yrMissionNumber{font-size:23px;color:var(--mission-green)}
+.yrStudentApp .yrHomeChapter2 .yrMissionRing small{font-size:9px;font-weight:800;color:var(--yr-muted);margin-top:4px}
+.yrStudentApp .yrHomeChapter2 .yrMissionNext{display:flex;justify-content:space-between;align-items:center;gap:14px;border:1px solid #bfd9ce;border-radius:14px;background:var(--mission-green-soft);padding:12px 15px;min-width:0}
+.yrStudentApp .yrHomeChapter2 .yrMissionNext.is-urgent{background:var(--mission-red-soft);border-color:#dfa1a7;border-inline-start:4px solid var(--mission-red)}
+.yrStudentApp .yrHomeChapter2 .yrMissionNextText,.yrStudentApp .yrHomeChapter2 .yrMissionTaskText{min-width:0;flex:1}
+.yrStudentApp .yrHomeChapter2 .yrMissionNextText strong{display:block;font-size:16px;color:var(--yr-deep);line-height:1.65;overflow-wrap:anywhere}
+.yrStudentApp .yrHomeChapter2 button.yrMissionPrimary{flex-shrink:0;background:#0e5948;color:#fff;padding:12px 17px;border-radius:10px;min-height:42px;font-weight:900;white-space:nowrap;width:auto}
+.yrStudentApp .yrHomeChapter2 .yrMissionSectionHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--yr-deep)}
+.yrStudentApp .yrHomeChapter2 .yrMissionSectionHead>strong{font-size:15px;font-weight:900}
+.yrStudentApp .yrHomeChapter2 .yrMissionSectionHead>small{font-size:11px;color:var(--yr-muted)}
+.yrStudentApp .yrHomeChapter2 .yrMissionGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;min-width:0}
+.yrStudentApp .yrHomeChapter2 .yrMissionGrid[data-columns="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+.yrStudentApp .yrHomeChapter2 button.yrMissionTile{--tile-ink:var(--yr-muted);--tile-bg:var(--yr-surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:126px;width:100%;padding:13px 7px;border:1px solid var(--yr-line);border-radius:13px;background:var(--tile-bg);color:var(--tile-ink);text-align:center;font-family:inherit;position:relative;box-sizing:border-box}
+.yrStudentApp .yrHomeChapter2 button.yrMissionTile.is-pending{--tile-ink:var(--mission-amber);--tile-bg:var(--mission-amber-soft);border-color:#ddbb80}
+.yrStudentApp .yrHomeChapter2 button.yrMissionTile.is-done{--tile-ink:var(--mission-green);--tile-bg:var(--mission-green-soft);border-color:#bed9c9}
+.yrStudentApp .yrHomeChapter2 button.yrMissionTile.is-urgent{--tile-ink:var(--mission-red);--tile-bg:var(--mission-red-soft);border-color:#dfa1a7}
+.yrStudentApp .yrHomeChapter2 button.yrMissionTile.is-selected{border-color:var(--tile-ink);box-shadow:inset 0 0 0 1px var(--tile-ink)}
+.yrStudentApp .yrHomeChapter2 button.yrMissionTile:hover{border-color:var(--tile-ink)}
+.yrStudentApp .yrHomeChapter2 .yrMissionIcon{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;vertical-align:middle}
+.yrStudentApp .yrHomeChapter2 .yrMissionIcon svg{width:23px;height:23px;display:block}
+.yrStudentApp .yrHomeChapter2 .yrMissionTile>.yrMissionNumber{font-size:32px}
+.yrStudentApp .yrHomeChapter2 .yrMissionTile>strong{color:var(--yr-deep);font-size:14px;line-height:1.45;overflow-wrap:anywhere;font-weight:900}
+.yrStudentApp .yrHomeChapter2 .yrMissionTileStatus{display:flex;align-items:center;justify-content:center;gap:3px;color:var(--tile-ink);font-size:10px;font-weight:800;line-height:1.5}
+.yrStudentApp .yrHomeChapter2 .yrMissionTileStatus .yrMissionIcon svg{width:14px;height:14px}
+.yrStudentApp .yrHomeChapter2 .yrMissionDetail{border:1px solid var(--yr-line);background:var(--yr-surface);border-radius:13px;padding:12px 14px;min-width:0}
+.yrStudentApp .yrHomeChapter2 .yrMissionDetail[hidden]{display:none!important}
+.yrStudentApp .yrHomeChapter2 .yrMissionDetail h3{margin:0 0 6px;font-size:14px;font-weight:900;color:var(--yr-deep)}
+.yrStudentApp .yrHomeChapter2 .yrMissionTask{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--yr-line)}
+.yrStudentApp .yrHomeChapter2 .yrMissionTask:last-child{border-bottom:0;padding-bottom:0}
+.yrStudentApp .yrHomeChapter2 .yrMissionTaskText strong{font-size:13px;line-height:1.6;color:var(--yr-ink);overflow-wrap:anywhere}
+.yrStudentApp .yrHomeChapter2 .yrMissionTaskText p{font-size:11px;line-height:1.6}
+.yrStudentApp .yrHomeChapter2 .yrMissionTask.is-urgent .yrMissionTaskText p{color:var(--mission-red);font-weight:800}
+.yrStudentApp .yrHomeChapter2 button.yrMissionTaskButton{width:auto;flex-shrink:0;background:transparent;border:1px solid #aacbbb;color:var(--mission-green);font-size:12px;padding:8px 11px;white-space:nowrap}
+.yrStudentApp .yrHomeChapter2 .yrMissionDone{color:var(--mission-green);font-weight:800}
+.yrStudentApp .yrHomeChapter2 .yrMissionMastery{display:grid;gap:10px;border-top:1px solid var(--yr-line);padding-top:14px}
+.yrStudentApp .yrHomeChapter2 .yrMissionMasteryLabel{display:flex;align-items:center;gap:7px}
+.yrStudentApp .yrHomeChapter2 .yrMissionMasteryLabel .yrMissionIcon{color:var(--mission-green)}
+.yrStudentApp .yrHomeChapter2 .yrMissionMasteryStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.yrStudentApp .yrHomeChapter2 .yrMissionMasteryStats>div{display:grid;justify-items:center;gap:3px;padding:7px 3px;text-align:center;color:var(--yr-ink)}
+.yrStudentApp .yrHomeChapter2 .yrMissionMasteryStats .yrMissionNumber{font-size:24px}
+.yrStudentApp .yrHomeChapter2 .yrMissionMasteryStats .is-done .yrMissionNumber{color:var(--mission-green)}
+.yrStudentApp .yrHomeChapter2 .yrMissionMasteryStats .is-pending .yrMissionNumber{color:var(--mission-amber)}
+.yrStudentApp .yrHomeChapter2 .yrMissionMasteryStats small{font-size:11px;color:var(--yr-muted)}
+.yrStudentApp .yrHomeChapter2 .yrMissionMasteryBar{height:8px;border-radius:999px;background:var(--mission-ring-track);overflow:hidden;direction:rtl}
+.yrStudentApp .yrHomeChapter2 .yrMissionMasteryBar span{display:block;height:100%;border-radius:999px;background:var(--mission-green)}
+.yrStudentApp .yrHomeChapter2 .yrMissionMasteryCaption{font-size:11px;margin:0;text-align:center}
+.yrStudentApp .yrHomeChapter2 button:focus-visible{outline:3px solid var(--yr-focus,#a6d7b8);outline-offset:3px}
+html[data-theme="dark"] .yrStudentApp .yrHomeChapter2{--mission-green:#a1dfbc;--mission-green-soft:#203b30;--mission-amber:#f1c573;--mission-amber-soft:#392e1c;--mission-red:#f3a4ac;--mission-red-soft:#40262a;--mission-ring-track:#304b40}
+html[data-theme="dark"] .yrStudentApp .yrHomeChapter2 button.yrMissionTile.is-done,html[data-theme="dark"] .yrStudentApp .yrHomeChapter2 .yrMissionNext{border-color:#4d765f}
+html[data-theme="dark"] .yrStudentApp .yrHomeChapter2 button.yrMissionTile.is-pending{border-color:#8b6a36}
+html[data-theme="dark"] .yrStudentApp .yrHomeChapter2 button.yrMissionTile.is-urgent,html[data-theme="dark"] .yrStudentApp .yrHomeChapter2 .yrMissionNext.is-urgent{border-color:#98525e}
+html[data-theme="dark"] .yrStudentApp .yrHomeChapter2 button.yrMissionTaskButton{border-color:#4d765f}
+html[data-theme="dark"] .yrStudentApp .yrHomeChapter2 button.yrHomeQuietButton{background:transparent;color:var(--mission-green)}
+@media(max-width:600px){
+ .yrStudentApp .yrHomeChapter2{gap:12px}
+ .yrStudentApp .yrHomeChapter2 .yrMissionGrid[data-columns="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .yrStudentApp .yrHomeChapter2 .yrMissionGrid{gap:7px}
+ .yrStudentApp .yrHomeChapter2 button.yrMissionTile{min-height:111px;padding:10px 5px;gap:5px}
+ .yrStudentApp .yrHomeChapter2 .yrMissionTile>strong{font-size:12px}
+ .yrStudentApp .yrHomeChapter2 .yrMissionTile>.yrMissionNumber{font-size:28px}
+ .yrStudentApp .yrHomeChapter2 .yrMissionRing{width:76px;height:76px;padding:6px}
+ .yrStudentApp .yrHomeChapter2 .yrMissionRing .yrMissionNumber{font-size:20px}
+ .yrStudentApp .yrHomeChapter2 .yrMissionNext{align-items:stretch;flex-direction:column;gap:9px}
+ .yrStudentApp .yrHomeChapter2 .yrMissionNext button.yrMissionPrimary{width:100%}
+ .yrStudentApp .yrHomeChapter2 .yrMissionTask{align-items:flex-start;flex-direction:column;gap:7px}
+ .yrStudentApp .yrHomeChapter2 .yrMissionTask button.yrMissionTaskButton{width:100%}
+ .yrStudentApp .yrHomeChapter2 .yrMissionMasteryStats .yrMissionNumber{font-size:22px}
+}
