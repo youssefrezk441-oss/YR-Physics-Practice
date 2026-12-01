@@ -56,10 +56,9 @@ function resultPart(a){const outcome=a.answer_state==='unanswered'?'غير مح�
 function bindReviews(submission){document.querySelectorAll('[data-review]').forEach(box=>box.querySelectorAll('button').forEach(button=>button.onclick=async()=>{if(!confirm('سيتم تثبيت هذا التقييم ولا يمكن تغييره. هل أنت متأكد؟'))return;try{button.disabled=true;await api('self_review',{request_id:crypto.randomUUID(),submission_answer_id:box.dataset.review,assessment:button.dataset.value});const status=await api('submission_status');renderResults(status.submission)}catch(error){button.disabled=false;alert(error.message)}}))}
 async function finalSubmit(){
  if(submitting)return;
- const firstMissing=questions.findIndex(q=>q.parts.some(missingChoice));
- if(firstMissing>=0){index=firstMissing;render();const left=questions.flatMap(q=>q.parts).filter(missingChoice).length;setNotice('حدد إجابة أو «لم أحل هذا المطلوب» لكل مطلوب اختيار قبل التسليم. متبقي '+left+' مطلوب. المقالي اختياري.','error');$('notice').scrollIntoView({behavior:'smooth',block:'center'});return;}
+
  if(!navigator.onLine){setNotice('يجب الاتصال بالإنترنت لإتمام التسليم النهائي. إجاباتك محفوظة على الجهاز.','error');return}
- if(!confirm('تم تحديد حالة كل مطلوب اختيار. غير المحلول ينتقل إلى من الغلطة للإتقان. المقالي اختياري. هل تريد التسليم النهائي؟'))return;
+ if(!confirm('سيتحقق الخادم من كل مطلوبات الاختيار. «لم أحل» مقبول، والمقالي اختياري. هل تريد التسليم النهائي؟'))return;
  submitting=true;$('submit').disabled=true;
  try{
   while(saving)await new Promise(resolve=>setTimeout(resolve,80));
@@ -71,7 +70,7 @@ async function finalSubmit(){
   try{result=await api('submit',{request_id:requestId})}
   catch(error){const status=await api('submission_status');if(status.submission){renderResults(status.submission);return}throw error}
   renderResults(result.submission);
- }catch(error){setNotice(error.message,'error');}
+ }catch(error){setNotice(error.message,'error');const firstMissing=questions.findIndex(q=>q.parts.some(missingChoice));if(firstMissing>=0){index=firstMissing;render();} $('notice').scrollIntoView({behavior:'smooth',block:'center'});}
  finally{submitting=false;$('submit').disabled=false}
 }
 async function start(){try{const {data:{session:active}}=await sb.auth.getSession();if(!active){location.href='student.html';return}session=active;storageKey=`yr-paper-homework:${SLUG}:${session.user.id}`;const data=await api('load');if(requestedSlug){document.title=data.workshop.title;document.querySelector('.topbar b').textContent=data.workshop.title;document.querySelector('#workspace h1').textContent=data.workshop.title;document.querySelector('#workspace .eyebrow').textContent='الفصل الثاني'}if(data.submission){renderResults(data.submission);return}questions=groupParts(data.parts);const serverDrafts=Object.fromEntries(data.drafts.map(d=>{revisions[d.part_id]=Number(d.revision);return[d.part_id,{answer_state:d.answer_state,answer:d.answer_json}]}));reopenedAt=data.attempt?.reopened_at||null;let local=localLoad();if(reopenedAt&&local.reopened_at!==reopenedAt){if(local.pending?.length){try{localStorage.setItem(storageKey+':before-reopen',JSON.stringify(local))}catch{}}local={};localStorage.setItem(storageKey,JSON.stringify({answers:serverDrafts,pending:[],submit_request:null,reopened_at:reopenedAt}));}const validParts=new Set(questions.flatMap(q=>q.parts.map(p=>p.part_id)));const localPending=(local.pending||[]).filter(id=>validParts.has(id)&&local.answers?.[id]);answers={...serverDrafts,...Object.fromEntries(Object.entries(local.answers||{}).filter(([id])=>localPending.includes(id)))};pending=new Set(localPending);$('gate').hidden=true;$('workspace').hidden=false;$('connection').textContent=navigator.onLine?'متصل':'دون اتصال';showHomeworkPolicy();render();localSave();queueSave()}catch(error){$('gateMessage').textContent=error.message;$('retry').hidden=false;$('retry').onclick=()=>location.reload()}}
