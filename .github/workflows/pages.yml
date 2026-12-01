@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -119,6 +120,23 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
+      - name: Verify Pages artifact is available
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 18); do
+            if gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?name=github-pages" --jq '.artifacts[] | select(.name == "github-pages" and .expired == false) | .id' | grep -qE '^[0-9]+        id: deployment
+        uses: actions/deploy-pages@v4
+; then
+              echo "Pages artifact is available."
+              exit 0
+            fi
+            echo "Waiting for GitHub Pages artifact metadata (attempt $attempt/18)"
+            sleep 5
+          done
+          echo "::error::Pages artifact did not become available"
+          exit 1
 
       - name: Deploy to GitHub Pages
         id: deployment
