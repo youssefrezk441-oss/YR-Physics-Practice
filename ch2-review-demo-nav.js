@@ -3,7 +3,7 @@ let epoch=0;
 const ids=['openCh2ReviewDemo','openCh2ReviewDemoSidebar','openCh2ReviewWorkspace'];
 function hide(){for(const id of ids){const b=document.getElementById(id);if(b)b.style.setProperty('display','none','important')}}
 function show(b){if(b)b.style.removeProperty('display')}
-function go(){location.assign('./ch2-review-readiness.html?v=20261206-galvanometer')}
+function go(){location.assign('./ch2-review-readiness.html?v=20261207-ammeter')}
 function addLink(host,id,kind,before=null){
  if(!host)return null;
  let b=document.getElementById(id);if(b)return b;
