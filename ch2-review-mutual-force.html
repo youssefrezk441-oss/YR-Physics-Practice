@@ -64,11 +64,11 @@ sb.auth.onAuthStateChange((event,session) => {
 });
 
 async function openReview() {
+  let user;
   try {
     const {data:auth,error:authError} = await sb.auth.getUser();
     if (authError || !auth?.user) return closeReview('سجّل الدخول من المنصة لفتح الورشة.');
-    currentUser = auth.user.id;
-    const user = currentUser;
+    user = currentUser = auth.user.id;
     const chunks = [];
     // Limit concurrent responses and keep each response below 3.4 MB.
     for (let first = 1; first <= 12; first += 2) {
@@ -95,7 +95,7 @@ async function openReview() {
     notice.hidden = true;
     frame.hidden = false;
   } catch (error) {
-    if (!currentUser) return;
+    if (user && currentUser !== user) return;
     closeReview(error?.code === '42501' ? 'الورشة متاحة لحسابات الصف الثالث الثانوي النشطة بعد النشر.' : 'تعذر فتح الورشة. جرّب تحديث الصفحة أو العودة للمراجعة.');
   }
 }
