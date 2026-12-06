@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الملف الدائري | مراجعة الفصل الثاني</title>
+<style>
+body{margin:0;background:#f4f8fb;color:#153252;font:16px system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(16px,4vw);background:#fff;border-bottom:1px solid #dbe7f1}
+a{color:#143c64}#notice{padding:16px 4vw} iframe{width:100%;height:calc(100dvh - 66px);height:calc(100svh - 66px);display:block;border:0} [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><strong>ورشة الملف الدائري</strong><a href="./ch2-review-readiness.html?v=20261206-circular">العودة إلى مراجعة الفصل الثاني</a></header>
+<p id="notice" role="status">جاري فتح الورشة…</p>
+<iframe id="review" title="ورشة الملف الدائري" sandbox="allow-scripts allow-modals allow-forms" referrerpolicy="no-referrer" hidden></iframe>
+<script type="module">
+import {sb} from './student-identity-api.js';
+
+const SLUG = 'ch2-review-circular';
+const HTML_SHA = '0aa890ca9c697a08355da31cf78803ce6aa0e83e260e7dd07cbcb545b003c168';
+const frame = document.getElementById('review');
+const notice = document.getElementById('notice');
+const actions = new Set(['state','draft','navigate','submit','retry','feedback','readiness']);
+let currentUser;
+let active = false;
+
+function closeReview(text) {
+  active = false;
+  currentUser = null;
+  frame.hidden = true;
+  frame.removeAttribute('srcdoc');
+  notice.hidden = false;
+  notice.textContent = text;
+}
+
+window.addEventListener('message', async event => {
+  if (!active || event.origin !== 'null' || event.source !== frame.contentWindow) return;
+  const message = event.data;
+  if (!message || message.type !== 'yr-circular-call' || !actions.has(message.action) ||
+      !Number.isSafeInteger(message.id)) return;
+  const user = currentUser;
+  const caller = event.source;
+  let data, error;
+  try {
+    ({data,error} = message.action === 'readiness'
+      ? await sb.rpc('ch2_review_readiness')
+      : await sb.rpc('ch2_review_circular',{p_action:message.action,p_payload:message.payload || {}}));
+  } catch {
+    error = true;
+  }
+  if (!active || user !== currentUser || caller !== frame.contentWindow) return;
+  caller.postMessage({
+    type:'yr-circular-result',id:message.id,
+    ok:!error && !data?.error,
+    data:error ? {error:'request_failed'} : message.action === 'state' ? data?.state : data
+  },'*');
+});
+
+sb.auth.onAuthStateChange((event,session) => {
+  if (event === 'SIGNED_OUT' || (currentUser && session?.user?.id !== currentUser)) {
+    closeReview('انتهت الجلسة. ارجع إلى المنصة وسجّل الدخول.');
+  }
+});
+
+async function openReview() {
+  try {
+    const {data:auth,error:authError} = await sb.auth.getUser();
+    if (authError || !auth?.user) return closeReview('سجّل الدخول من المنصة لفتح الورشة.');
+    currentUser = auth.user.id;
+    const user = currentUser;
+    const {data,error} = await sb.from('ch2_review_published_content').select('html').eq('slug',SLUG).maybeSingle();
+    if (currentUser !== user) return;
+    if (error) throw error;
+    if (!data?.html) return closeReview('الورشة متاحة لحسابات الصف الثالث الثانوي النشطة بعد النشر.');
+    const bytes = new TextEncoder().encode(data.html);
+    const digest = await crypto.subtle.digest('SHA-256',bytes);
+    const sha = Array.from(new Uint8Array(digest), x => x.toString(16).padStart(2,'0')).join('');
+    if (currentUser !== user) return;
+    if (sha !== HTML_SHA) throw new Error('Review content integrity mismatch');
+    active = true;
+    frame.srcdoc = data.html;
+    notice.hidden = true;
+    frame.hidden = false;
+  } catch {
+    closeReview('تعذر فتح الورشة. جرّب تحديث الصفحة أو العودة للمراجعة.');
+  }
+}
+void openReview();
+</script>
+</body>
+</html>
