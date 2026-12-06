@@ -69,21 +69,34 @@ async function openReview() {
     if (authError || !auth?.user) return closeReview('سجّل الدخول من المنصة لفتح الورشة.');
     currentUser = auth.user.id;
     const user = currentUser;
-    const {data,error} = await sb.from('ch2_review_published_content').select('html').eq('slug',SLUG).maybeSingle();
-    if (currentUser !== user) return;
-    if (error) throw error;
-    if (!data?.html) return closeReview('الورشة متاحة لحسابات الصف الثالث الثانوي النشطة بعد النشر.');
-    const bytes = new TextEncoder().encode(data.html);
+    const chunks = [];
+    // Limit concurrent responses and keep each response below 3.4 MB.
+    for (let first = 1; first <= 12; first += 2) {
+      if (currentUser !== user) return;
+      const pair = await Promise.all([first, first + 1].map(async batch => {
+        const {data,error} = await sb.rpc('ch2_review_mutual_force_batch',{p_batch:batch});
+        if (error) throw error;
+        if (typeof data !== 'string' || !data.length) throw new Error('Missing review batch');
+        return data;
+      }));
+      if (currentUser !== user) return;
+      chunks.push(...pair);
+      notice.textContent = 'جاري تحميل الورشة… ' + Math.round(chunks.length / 12 * 100) + '%';
+    }
+    const html = chunks.join('');
+    const bytes = new TextEncoder().encode(html);
+    if (bytes.byteLength !== 39639100) throw new Error('Review content size mismatch');
     const digest = await crypto.subtle.digest('SHA-256',bytes);
     const sha = Array.from(new Uint8Array(digest), x => x.toString(16).padStart(2,'0')).join('');
     if (currentUser !== user) return;
     if (sha !== HTML_SHA) throw new Error('Review content integrity mismatch');
     active = true;
-    frame.srcdoc = data.html;
+    frame.srcdoc = html;
     notice.hidden = true;
     frame.hidden = false;
-  } catch {
-    closeReview('تعذر فتح الورشة. جرّب تحديث الصفحة أو العودة للمراجعة.');
+  } catch (error) {
+    if (!currentUser) return;
+    closeReview(error?.code === '42501' ? 'الورشة متاحة لحسابات الصف الثالث الثانوي النشطة بعد النشر.' : 'تعذر فتح الورشة. جرّب تحديث الصفحة أو العودة للمراجعة.');
   }
 }
 void openReview();
