@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash, webcrypto} from 'node:crypto';
 import vm from 'node:vm';
+import {loadReviewStorage} from '../../ch2-review-storage.mjs';
 
 const page=readFileSync(new URL('../../ch2-review-mutual-force.html',import.meta.url),'utf8');
 const parts=Array.from({length:12},(_,i)=>'جزء '+(i+1)+' — <p>sample</p>');
@@ -12,6 +13,7 @@ assert.match(page,/b27b75cb4b6a6f915994d9ba65d2cba9b6562b1b48d424f6f090250b421ae
 assert.match(page,/39639100/);
 const code=page.match(/<script type="module">([\s\S]*?)<\/script>/)[1]
   .replace(/import \{sb\} from .*?;/,'')
+  .replace(/import \{loadReviewStorage\} from .*?;/,'')
   .replace('b27b75cb4b6a6f915994d9ba65d2cba9b6562b1b48d424f6f090250b421ae459',hash)
   .replace('39639100',String(Buffer.byteLength(full)))
   .replace('void openReview();','globalThis.done = openReview();');
@@ -28,6 +30,7 @@ async function run(mode='ok') {
     },
     from(){throw Error('Legacy monolithic request')},
     async rpc(name,{p_batch}){
+      if(name==='ch2_review_storage_ready')return {data:false};
       assert.equal(name,'ch2_review_mutual_force_batch');
       calls.push(p_batch);peak=Math.max(peak,++inFlight);
       await new Promise(r=>setTimeout(r,p_batch%2?2:0));
@@ -39,7 +42,7 @@ async function run(mode='ok') {
       return {data:mode==='corrupt'&&p_batch===3?data.replace('sample','tamper'):data};
     }
   };
-  const ctx=vm.createContext({sb,TextEncoder,crypto:webcrypto,document:{getElementById(id){return id==='review'?frame:notice}},window:{addEventListener(){}}});
+  const ctx=vm.createContext({sb,loadReviewStorage,TextEncoder,crypto:webcrypto,document:{getElementById(id){return id==='review'?frame:notice}},window:{addEventListener(){}}});
   vm.runInContext(code,ctx);
   await ctx.done;
   return {frame,notice,calls,peak};
