@@ -37,3 +37,32 @@ export function ideaMetrics(qs){
  }
  return [...map.values()].map(v=>({...v,error:ratio(v.n-v.correct,v.n),remaining:ratio(v.wrong+v.blank,v.n)})).sort((a,b)=>b.error-a.error||b.n-a.n);
 }
+
+
+// Rankings use immutable submitted first scores, never the average of completed workshops.
+// Competition ranking: 1, 1, 3. Unsubmitted students have no place.
+export function rankStudents(students,attempts,workshops,metric='first'){
+ const available=new Set(workshops.map(w=>w.slug)), maxPoints=sum(workshops,'points');
+ const grouped=new Map(students.map(s=>[s.id,[]]));
+ for(const a of attempts)if(a.submitted&&available.has(a.slug)&&grouped.has(a.student))grouped.get(a.student).push(a);
+ const rows=students.map(s=>{
+  const submitted=grouped.get(s.id),firstScore=sum(submitted,'first'),masteredScore=sum(submitted,'mastered'),attemptedPoints=sum(submitted,'points'),submissions=submitted.length;
+  const gainPoints=masteredScore-firstScore;
+  const numerator=metric==='mastery'?masteredScore:metric==='completion'?submissions:metric==='gain'?gainPoints:firstScore;
+  const denominator=metric==='gain'?attemptedPoints:1;
+  return {...s,firstScore,masteredScore,attemptedPoints,submissions,maxPoints,gainPoints,numerator,denominator};
+ }).filter(s=>s.submissions>0&&s.denominator>0);
+ const compare=(a,b)=>b.numerator*a.denominator-a.numerator*b.denominator;
+ rows.sort((a,b)=>compare(a,b)||String(a.name||'').localeCompare(String(b.name||''),'ar')||String(a.id).localeCompare(String(b.id)));
+ let rank=0;
+ return rows.map((s,i)=>{if(i===0||compare(rows[i-1],s)!==0)rank=i+1;return {...s,rank}});
+}
+export function rankIndex(students,attempts,workshops){
+ const global=new Map(rankStudents(students,attempts,workshops).map(s=>[s.id,s]));
+ const groups=new Map();
+ for(const group of new Set(students.map(s=>s.group))){
+  const cohort=students.filter(s=>s.group===group);
+  for(const s of rankStudents(cohort,attempts,workshops))groups.set(s.id,s.rank);
+ }
+ return {global,groups};
+}
