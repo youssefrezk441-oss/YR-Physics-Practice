@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {metrics,studentMetrics,questionMetrics,ideaFor,ideaMetrics,matches,esc} from '../../ch2-review-observatory-model.mjs';
+import {metrics,studentMetrics,questionMetrics,ideaFor,ideaMetrics,matches,esc,rankStudents,rankIndex} from '../../ch2-review-observatory-model.mjs';
 const w=[{slug:'flux-v1',published_at:'2026-12-01T00:00:00Z'},{slug:'wire',published_at:'2026-12-06T00:00:00Z'}];
 const s=[{id:'1',name:'Test A',group:'X'},{id:'2',name:'Test B',group:'X'},{id:'3',name:'Test C',group:'Y'}];
 const a=[{student:'1',slug:'flux-v1',submitted:true,first:8,mastered:10,points:10,questions:[{id:'K004-1',status:'repaired',initial_blank:false},{id:'B003-1',status:'correct',initial_blank:false}]},{student:'1',slug:'wire',submitted:true,first:0,mastered:0,points:20,questions:[{id:'1',status:'blank',initial_blank:true}]},{student:'2',slug:'flux-v1',submitted:false,first:0,mastered:0,points:10,questions:[]}];
@@ -19,3 +19,37 @@ test('exact boundaries and unmapped slugs',()=>{assert.equal(ideaFor('flux-v1','
 test('multi-workshop diagnostic grouping does not pool different workshops',()=>{const rows=[{slug:'flux-v1',id:'B003-1',n:2,correct:1,repaired:1,wrong:0,blank:0},{slug:'ch2-review-solenoid',id:'1.1',n:2,correct:0,repaired:1,wrong:1,blank:0},{slug:'ch2-review-magnetic-force',id:'1-1',n:2,correct:0,repaired:0,wrong:2,blank:0}];const ideas=ideaMetrics(rows);assert.equal(ideas.length,3);assert.equal(ideas.reduce((sum,x)=>sum+x.n,0),6);assert.equal(ideas.find(x=>x.slug==='ch2-review-magnetic-force').remaining,100);assert.equal(ideas.find(x=>x.slug==='ch2-review-solenoid').remaining,50)});
 
 test('published force boundaries and zero-padded ohmmeter identifiers',()=>{assert.equal(ideaFor('ch2-review-magnetic-force','19-3'),'القوة على الأسلاك المنكسرة والمنحنية');assert.equal(ideaFor('ch2-review-magnetic-force','25-2'),'الوزن والاتزان والحركة');assert.equal(ideaFor('ch2-review-mutual-force','rev06-q23'),'محصلة القوى بين ثلاثة أسلاك أو أكثر');assert.equal(ideaFor('ch2-review-mutual-force','rev06-q24'),'انعدام القوة والربط بمحصلة كثافة الفيض');assert.equal(ideaFor('ch2-review-ohmmeter','06'),'بناء الأوميتر وضبطه');assert.equal(ideaFor('ch2-review-ohmmeter','07'),'من التيار إلى المقاومة');assert.equal(ideaFor('ch2-review-ohmmeter','22'),'منحنيات الأوميتر والميل');assert.equal(ideaFor('ch2-review-ohmmeter','6'),null)});
+
+
+const rankWs=[{slug:'a',points:10},{slug:'b',points:20}];
+const rankRoster=[{id:'1',name:'A',group:'X'},{id:'2',name:'B',group:'X'},{id:'3',name:'C',group:'Y'},{id:'4',name:'D',group:'X'},{id:'5',name:'E',group:'Y'},{id:'6',name:'F',group:'Y'}];
+const attempt=(student,slug,first,mastered,points,submitted=true)=>({student,slug,first,mastered,points,submitted});
+const rankAttempts=[attempt('1','a',8,10,10),attempt('1','b',15,20,20),attempt('2','a',10,10,10),attempt('3','b',20,20,20),attempt('3','a',3,9,10),attempt('4','a',9,10,10,false),attempt('5','a',0,5,10),attempt('6','a',8,10,10)];
+test('cumulative first-score ranking, competition ties, drafts and submitted zero',()=>{
+ const r=rankStudents(rankRoster,rankAttempts,rankWs);
+ assert.deepEqual(r.map(s=>[s.id,s.rank,s.firstScore]),[['1',1,23],['3',1,23],['2',3,10],['6',4,8],['5',5,0]]);
+ assert.ok(r.every(s=>s.maxPoints===30));
+ assert.equal(r.find(s=>s.id==='2').firstScore,10);
+ assert.equal(rankStudents(rankRoster,rankAttempts.map(a=>({...a,mastered:a.points})),rankWs).map(s=>s.id).join(),r.map(s=>s.id).join());
+});
+test('official global and group ranks and workshop scope',()=>{
+ const r=rankIndex(rankRoster,rankAttempts,rankWs);
+ assert.equal(r.global.get('3').rank,1);assert.equal(r.groups.get('3'),1);assert.equal(r.groups.get('2'),2);assert.equal(r.groups.get('6'),2);assert.equal(r.global.has('4'),false);
+ const a=rankStudents(rankRoster,rankAttempts,[rankWs[0]]);
+ assert.equal(a[0].id,'2');assert.equal(a[0].maxPoints,10);
+ assert.equal(a.find(s=>s.id==='6').rank,2);
+ // Filtering visible rows must not recompute their places.
+ assert.equal(rankStudents(rankRoster,rankAttempts,rankWs).filter(s=>s.id==='2')[0].rank,3);
+});
+test('independent mastery, completion and improvement rankings',()=>{
+ assert.deepEqual(rankStudents(rankRoster,rankAttempts,rankWs,'mastery').slice(0,2).map(s=>s.id),['1','3']);
+ assert.deepEqual(rankStudents(rankRoster,rankAttempts,rankWs,'completion').slice(0,2).map(s=>s.rank),[1,1]);
+ assert.equal(rankStudents(rankRoster,rankAttempts,rankWs,'gain')[0].id,'5');
+ assert.equal(rankStudents(rankRoster,[],rankWs).length,0);
+});
+test('ranking interface wiring and stable filters',()=>{
+ const html=readFileSync(new URL('../../admin-ch2-review-observatory.html',import.meta.url),'utf8');
+ const js=readFileSync(new URL('../../ch2-review-observatory.js',import.meta.url),'utf8');
+ assert.match(html,/data-tab="rankings"/);assert.match(js,/rankStudents\(cohort,data.attempts,f.ws,rankMetric\)/);
+ assert.match(js,/rankIndex\(d.students,d.attempts,d.workshops\)/);assert.match(js,/ranked.filter\(s=>visible.has\(s.id\)\)/);
+});
