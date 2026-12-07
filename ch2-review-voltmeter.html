@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الفولتميتر ومضاعف الجهد | مراجعة الفصل الثاني</title>
+<style>
+body{margin:0;background:#f4f8fb;color:#153252;font:16px system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(16px,4vw);background:#fff;border-bottom:1px solid #dbe7f1}
+a{color:#143c64}#notice{padding:16px 4vw} iframe{width:100%;height:calc(100dvh - 66px);height:calc(100svh - 66px);display:block;border:0} [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><strong>ورشة الفولتميتر ومضاعف الجهد</strong><a href="./ch2-review-readiness.html?v=20261207-voltmeter">العودة إلى مراجعة الفصل الثاني</a></header>
+<p id="notice" role="status">جاري فتح الورشة…</p>
+<iframe id="review" title="ورشة الفولتميتر ومضاعف الجهد" sandbox="allow-scripts allow-modals allow-forms" referrerpolicy="no-referrer" hidden></iframe>
+<script type="module">
+import {sb} from './student-identity-api.js';
+
+const SLUG = 'ch2-review-voltmeter';
+const HTML_SHA = '4d42b5cc22351f2d7b177f6ade008fe92002d0293390749fada176a7751d0eff';
+const frame = document.getElementById('review');
+const notice = document.getElementById('notice');
+const actions = new Set(['state','draft','navigate','submit','retry','feedback','readiness']);
+let currentUser;
+let active = false;
+
+function closeReview(text) {
+  active = false;
+  currentUser = null;
+  frame.hidden = true;
+  frame.removeAttribute('srcdoc');
+  notice.hidden = false;
+  notice.textContent = text;
+}
+
+window.addEventListener('message', async event => {
+  if (!active || event.origin !== 'null' || event.source !== frame.contentWindow) return;
+  const message = event.data;
+  if (!message || message.type !== 'yr-voltmeter-call' || !actions.has(message.action) ||
+      !Number.isSafeInteger(message.id)) return;
+  const user = currentUser;
+  const caller = event.source;
+  let data, error;
+  try {
+    ({data,error} = message.action === 'readiness'
+      ? await sb.rpc('ch2_review_readiness')
+      : await sb.rpc('ch2_review_voltmeter',{p_action:message.action,p_payload:message.payload || {}}));
+  } catch {
+    error = true;
+  }
+  if (!active || user !== currentUser || caller !== frame.contentWindow) return;
+  caller.postMessage({
+    type:'yr-voltmeter-result',id:message.id,
+    ok:!error && !data?.error,
+    data:error ? {error:'request_failed'} : message.action === 'state' ? data?.state : data
+  },'*');
+});
+
+sb.auth.onAuthStateChange((event,session) => {
+  if (event === 'SIGNED_OUT' || (currentUser && session?.user?.id !== currentUser)) {
+    closeReview('انتهت الجلسة. ارجع إلى المنصة وسجّل الدخول.');
+  }
+});
+
+async function openReview() {
+  let user;
+  try {
+    const {data:auth,error:authError} = await sb.auth.getUser();
+    if (authError || !auth?.user) return closeReview('سجّل الدخول من المنصة لفتح الورشة.');
+    user = currentUser = auth.user.id;
+    const chunks = [];
+    // Limit concurrent responses and keep each response below 2 MB.
+    for (let first = 1; first <= 9; first += 2) {
+      if (currentUser !== user) return;
+      const pair = await Promise.all([first, first + 1].filter(batch => batch <= 9).map(async batch => {
+        const {data,error} = await sb.rpc('ch2_review_voltmeter_batch',{p_batch:batch});
+        if (error) throw error;
+        if (typeof data !== 'string' || !data.length) throw new Error('Missing review batch');
+        return data;
+      }));
+      if (currentUser !== user) return;
+      chunks.push(...pair);
+      notice.textContent = 'جاري تحميل الورشة… ' + Math.round(chunks.length / 9 * 100) + '%';
+    }
+    const html = chunks.join('');
+    const bytes = new TextEncoder().encode(html);
+    if (bytes.byteLength !== 16505427) throw new Error('Review content size mismatch');
+    const digest = await crypto.subtle.digest('SHA-256',bytes);
+    const sha = Array.from(new Uint8Array(digest), x => x.toString(16).padStart(2,'0')).join('');
+    if (currentUser !== user) return;
+    if (sha !== HTML_SHA) throw new Error('Review content integrity mismatch');
+    active = true;
+    frame.srcdoc = html;
+    notice.hidden = true;
+    frame.hidden = false;
+  } catch (error) {
+    if (user && currentUser !== user) return;
+    closeReview(error?.code === '42501' ? 'الورشة متاحة لحسابات الصف الثالث الثانوي النشطة بعد النشر.' : 'تعذر فتح الورشة. جرّب تحديث الصفحة أو العودة للمراجعة.');
+  }
+}
+void openReview();
+</script>
+</body>
+</html>
