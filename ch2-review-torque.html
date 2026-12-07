@@ -16,6 +16,7 @@ a{color:#143c64}#notice{padding:16px 4vw} iframe{width:100%;height:calc(100dvh -
 <iframe id="review" title="ورشة عزم الازدواج" sandbox="allow-scripts allow-modals allow-forms" referrerpolicy="no-referrer" hidden></iframe>
 <script type="module">
 import {sb} from './student-identity-api.js';
+import {loadReviewStorage} from './ch2-review-storage.mjs';
 
 const SLUG = 'ch2-review-torque';
 const HTML_SHA = '7f8b12567129abe0343e4dc45f3a1604b186c711b75bf6d613cf484d5496f9d6';
@@ -69,17 +70,22 @@ async function openReview() {
     if (authError || !auth?.user) return closeReview('سجّل الدخول من المنصة لفتح الورشة.');
     currentUser = auth.user.id;
     const user = currentUser;
-    const {data,error} = await sb.from('ch2_review_published_content').select('html').eq('slug',SLUG).maybeSingle();
+    let html = await loadReviewStorage(sb, SLUG, HTML_SHA);
     if (currentUser !== user) return;
-    if (error) throw error;
-    if (!data?.html) return closeReview('الورشة متاحة لحسابات الصف الثالث الثانوي النشطة بعد النشر.');
-    const bytes = new TextEncoder().encode(data.html);
-    const digest = await crypto.subtle.digest('SHA-256',bytes);
-    const sha = Array.from(new Uint8Array(digest), x => x.toString(16).padStart(2,'0')).join('');
-    if (currentUser !== user) return;
-    if (sha !== HTML_SHA) throw new Error('Review content integrity mismatch');
+    if (html === null) {
+      const {data,error} = await sb.from('ch2_review_published_content').select('html').eq('slug',SLUG).maybeSingle();
+      if (currentUser !== user) return;
+      if (error) throw error;
+      if (!data?.html) return closeReview('الورشة متاحة لحسابات الصف الثالث الثانوي النشطة بعد النشر.');
+      html = data.html;
+      const bytes = new TextEncoder().encode(html);
+      const digest = await crypto.subtle.digest('SHA-256',bytes);
+      const sha = Array.from(new Uint8Array(digest), x => x.toString(16).padStart(2,'0')).join('');
+      if (currentUser !== user) return;
+      if (sha !== HTML_SHA) throw new Error('Review content integrity mismatch');
+    }
     active = true;
-    frame.srcdoc = data.html;
+    frame.srcdoc = html;
     notice.hidden = true;
     frame.hidden = false;
   } catch {
