@@ -95,6 +95,9 @@ jobs:
           node --test tools/tests/*.test.mjs
           node --test tools/tests/*.test.cjs
 
+      - name: Review observatory isolated PostgreSQL authorization
+        run: bash tools/security/run_ch2_review_observatory_synthetic.sh
+
       - name: Build public artifact
         run: |
           node tools/build_pages_artifact.mjs _site
