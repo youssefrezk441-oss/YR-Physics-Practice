@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {metrics,studentMetrics,questionMetrics,ideaFor,ideaMetrics,matches,esc,rankStudents,rankIndex} from '../../ch2-review-observatory-model.mjs';
+import {metrics,studentMetrics,questionMetrics,ideaFor,ideaMetrics,matches,esc,rankStudents,rankIndex,rankingParticipation} from '../../ch2-review-observatory-model.mjs';
 const w=[{slug:'flux-v1',published_at:'2026-12-01T00:00:00Z'},{slug:'wire',published_at:'2026-12-06T00:00:00Z'}];
 const s=[{id:'1',name:'Test A',group:'X'},{id:'2',name:'Test B',group:'X'},{id:'3',name:'Test C',group:'Y'}];
 const a=[{student:'1',slug:'flux-v1',submitted:true,first:8,mastered:10,points:10,questions:[{id:'K004-1',status:'repaired',initial_blank:false},{id:'B003-1',status:'correct',initial_blank:false}]},{student:'1',slug:'wire',submitted:true,first:0,mastered:0,points:20,questions:[{id:'1',status:'blank',initial_blank:true}]},{student:'2',slug:'flux-v1',submitted:false,first:0,mastered:0,points:10,questions:[]}];
@@ -52,4 +52,38 @@ test('ranking interface wiring and stable filters',()=>{
  const js=readFileSync(new URL('../../ch2-review-observatory.js',import.meta.url),'utf8');
  assert.match(html,/data-tab="rankings"/);assert.match(js,/rankStudents\(cohort,data.attempts,f.ws,rankMetric\)/);
  assert.match(js,/rankIndex\(d.students,d.attempts,d.workshops\)/);assert.match(js,/ranked.filter\(s=>visible.has\(s.id\)\)/);
+});
+
+
+test('all 59 synthetic students partitioned exactly once, no fictitious places',()=>{
+ const roster=Array.from({length:59},(_,i)=>({id:String(i),name:'Synthetic '+i,group:i%2?'X':'Y'}));
+ const attempts=roster.slice(0,26).map((s,i)=>({...attempt(s.id,'a',i<16?i%10:0,i<16?10:0,10,i<16),answered:5,updated_at:'2026-12-07T12:00:00Z'}));
+ const profiles=roster.map(s=>studentMetrics(s,attempts,rankWs));
+ const p=rankingParticipation(profiles), ranks=rankStudents(roster,attempts,rankWs);
+ assert.deepEqual([p.total,p.submitted.length,p.draft.length,p.none.length],[59,16,10,33]);
+ assert.equal(ranks.length,16);
+ assert.equal(new Set([...p.submitted,...p.draft,...p.none].map(s=>s.id)).size,59);
+ assert.ok([...p.draft,...p.none].every(s=>!ranks.some(r=>r.id===s.id)));
+ assert.ok(ranks.some(r=>r.firstScore===0));
+ for(const metric of ['first','mastery','completion','gain'])assert.equal(rankStudents(roster,attempts,rankWs,metric).length,16);
+});
+test('participation follows visible profiles and chosen workshop without changing global places',()=>{
+ const roster=[...rankRoster,{id:'7',name:'G',group:'Y'}];
+ const profiles=roster.map(s=>studentMetrics(s,rankAttempts.filter(a=>a.slug==='b'),[rankWs[1]]));
+ const p=rankingParticipation(profiles);
+ assert.deepEqual(p.submitted.map(s=>s.id),['1','3']);
+ assert.ok(p.none.some(s=>s.id==='2'));
+ assert.equal(rankIndex(roster,rankAttempts,rankWs).global.get('2').rank,3);
+ const visible=profiles.filter(s=>s.group==='X'&&matches(s,'none'));
+ const limited=rankingParticipation(visible);
+ assert.equal(limited.total,2);assert.equal(limited.none.length,2);assert.equal(limited.submitted.length,0);
+ const draftOnly=rankingParticipation(roster.map(s=>studentMetrics(s,rankAttempts,rankWs)).filter(s=>matches(s,'draft')));
+ assert.deepEqual(draftOnly.draft.map(s=>s.id),['4']);assert.equal(draftOnly.total,1);
+});
+test('rank tab renders both unranked participation sections and visible totals',()=>{
+ const js=readFileSync(new URL('../../ch2-review-observatory.js',import.meta.url),'utf8');
+ assert.match(js,/rankingParticipation\(f.profiles\)/);
+ assert.match(js,/unrankedTable\(participation.draft,true\)/);
+ assert.match(js,/unrankedTable\(participation.none,false\)/);
+ assert.match(js,/kpi\('الطلاب المعروضون',participation.total/);
 });
