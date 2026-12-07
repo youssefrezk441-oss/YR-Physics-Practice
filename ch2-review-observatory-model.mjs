@@ -23,3 +23,31 @@ export function questionMetrics(attempts){
 export function status(s){return !s.started?'none':!s.done?'draft':'submitted'}
 export function matches(s,state){return state==='all'||state===status(s)||state==='low'&&s.first!=null&&s.first<70||state==='full'&&s.submissions>0&&s.full===s.submissions}
 export const date=s=>s?new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',dateStyle:'medium',timeStyle:'short'}).format(new Date(s)):'—';
+
+ // REV01: source image IDs, matched directly to the documented workshop register.
+ // Do not infer an idea from ordinal question numbers in other workshops.
+const fluxIdeas=[
+ ['الفيض وكثافة الفيض',['Q003','B004']],
+ ['الزوايا والمقارنة',['Q099','Q004','Q008','B055']],
+ ['المساحة وإعادة التشكيل',['Q011','B062','B067']],
+ ['دوران الملف ومحوره',['Q002','Q014','B002']],
+ ['التغير في الفيض',['Q007','Q009','B034']],
+ ['العلاقات البيانية والميل',['Q006','B029','B066']],
+ ['منحنيات الفيض أثناء الدوران',['Q015','B006','B008']],
+ ['حركة الملف خلال منطقة المجال',['Q010','Q012']]
+];
+export function ideaFor(slug,id){
+ if(slug!=='flux-v1')return null;
+ const match=String(id).match(/^([BQ][0-9]{3})-[0-9]+$/);
+ return match?fluxIdeas.find(x=>x[1].includes(match[1]))?.[0]||null:null;
+}
+export function ideaMetrics(qs){
+ const map=new Map();
+ for(const q of qs){
+  const name=ideaFor(q.slug,q.id);if(!name)continue;
+  const key=q.slug+'|'+name;let v=map.get(key);
+  if(!v){v={slug:q.slug,name,items:0,n:0,correct:0,repaired:0,wrong:0,blank:0};map.set(key,v)}
+  v.items++;for(const k of ['n','correct','repaired','wrong','blank'])v[k]+=q[k];
+ }
+ return [...map.values()].map(v=>({...v,error:ratio(v.n-v.correct,v.n),remaining:ratio(v.wrong+v.blank,v.n)})).sort((a,b)=>b.error-a.error||b.n-a.n);
+}
