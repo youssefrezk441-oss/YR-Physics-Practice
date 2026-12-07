@@ -1,6 +1,6 @@
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/+esm';
 import {loadAdminAccess} from './admin-access.js';
-import {ratio,pct,esc,title,titles,metrics,studentMetrics,questionMetrics,status,matches,date} from './ch2-review-observatory-model.mjs';
+import {ratio,pct,esc,title,titles,metrics,studentMetrics,questionMetrics,ideaMetrics,status,matches,date} from './ch2-review-observatory-model.mjs';
 const sb=createClient('https://ltjdhconuiqblxfjzpzj.supabase.co','sb_publishable_-7SIdrqTmUibqpA7mXXrgg_SHz9EJRr',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id), E=esc;
 let data=null, tab='overview', selected=null, busy=false, generation=0, owner=null, timer=null, sort='priority';
@@ -61,8 +61,10 @@ function matrix(f){
  return panel('خريطة المشاركة',legend+table(['الطالب',...f.ws.map(title)],f.profiles.map(s=>tr([btn('student',s.id,s.name||s.id),...f.ws.map(w=>{const a=s.rows.find(x=>x.slug===w.slug);return btn('student',s.id,!a?'—':a.submitted?pct(ratio(a.first,a.points)):a.answered+' / '+a.points,'matrix '+(!a?'none':a.submitted?'submitted':'draft'))})])),'matrix'),'الأخضر = درجة المحاولة الأولى، البرتقالي = عدد المطالب المجاب عنها قبل التسليم، الرمادي = لا سجل.');
 }
 function questions(f){
- const qs=questionMetrics(f.attempts);
- return panel('تشخيص الأخطاء حسب السؤال',qs.length?table(['الورشة','معرف المطلب','العينة','أولًا صحيح','صُحح لاحقًا','خطأ باقٍ','بلا إجابة باقية','الخطأ الأولي','الأخطاء الباقية'],qs.map(q=>tr([E(wname(q.slug)),E(q.id),q.n,q.correct,q.repaired,q.wrong,q.blank,'<span class="pill '+(q.n>=5&&q.error>=40?'bad':'')+'">'+pct(q.error)+'</span>',pct(q.remaining)]))):empty('لا توجد تسليمات في النطاق المحدد.'),'الترتيب حسب نسبة الخطأ الأولي. العينة هي عدد التسليمات. التحليل وفق مفتاح الإجابة الحالي وليس إعادة تصحيح تاريخية؛ لا تُعرض حروف المفاتيح. التنبيه عند 5 تسليمات على الأقل.');
+ const qs=questionMetrics(f.attempts), ideas=ideaMetrics(qs);
+ const mapped=ideas.reduce((n,x)=>n+x.items,0);
+ const ideaPanel=panel('تحليل الأفكار الموثقة',ideas.length?table(['الورشة','الفكرة','المطالب المرصودة','إجابات الطلاب','الخطأ الأولي','الأخطاء الباقية'],ideas.map(x=>tr([E(wname(x.slug)),E(x.name),x.items,x.n,pct(x.error),pct(x.remaining)]))):empty('لا توجد أفكار موثقة ذات تسليمات في النطاق.'),'تغطية الربط في المطالب المرصودة: '+mapped+' / '+qs.length+'. الربط الحالي للفيض فقط وفق معرف الصورة في السجل؛ باقي الورش تظهر على مستوى السؤال دون تخمين. عدد الإجابات ليس عدد الطلاب.');
+ return ideaPanel+panel('تشخيص الأخطاء حسب السؤال',qs.length?table(['الورشة','معرف المطلب','العينة','أولًا صحيح','صُحح لاحقًا','خطأ باقٍ','بلا إجابة باقية','الخطأ الأولي','الأخطاء الباقية'],qs.map(q=>tr([E(wname(q.slug)),E(q.id),q.n,q.correct,q.repaired,q.wrong,q.blank,'<span class="pill '+(q.n>=5&&q.error>=40?'bad':'')+'">'+pct(q.error)+'</span>',pct(q.remaining)]))):empty('لا توجد تسليمات في النطاق المحدد.'),'الترتيب حسب نسبة الخطأ الأولي. العينة هي عدد التسليمات. التحليل وفق مفتاح الإجابة الحالي وليس إعادة تصحيح تاريخية؛ لا تُعرض حروف المفاتيح. التنبيه عند 5 تسليمات على الأقل.');
 }
 function studentDetail(f){
  const s=f.profiles.find(x=>x.id===selected);if(!s){selected=null;return students(f)}
@@ -82,7 +84,7 @@ async function refresh(){
  data=d;opts($('group'),[...new Set(d.students.map(s=>s.group))].sort().map(g=>[g,g]),'كل المجموعات');opts($('workshop'),d.workshops.map(w=>[w.slug,title(w)]),'كل الورش');
  $('app').hidden=false;$('failure').hidden=true;$('access').textContent='● بيانات مباشرة · للمالك فقط · قراءة فقط';$('stamp').textContent='آخر تحديث: '+date(d.as_of)+' (القاهرة)';$('print').disabled=false;render();
  }catch(e){if(g!==generation)return;clearData('لا توجد بيانات معروضة');$('failure').hidden=false;$('failure').textContent='تعذر فتح المرصد. يلزم تسجيل الدخول بحساب المالك وتفعيل خدمة المرصد. ارجع إلى لوحة الإدارة ثم حاول مجددًا.'}
- finally{busy=false;if(data)$('refresh').disabled=false;}
+ finally{busy=false;if(data||g===generation-1&&$('failure').hidden===false)$('refresh').disabled=false;}
 }
 $('refresh').onclick=refresh;$('print').onclick=()=>window.print();
 $('tabs').onclick=e=>{const b=e.target.closest('button[data-tab]');if(b){tab=b.dataset.tab;selected=null;render()}};
