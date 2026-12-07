@@ -66,3 +66,14 @@ export function rankIndex(students,attempts,workshops){
  }
  return {global,groups};
 }
+
+
+// Participation sections describe the selected workshop scope, not the global official rank.
+// The visible profiles are already filtered by group, workshop, search and participation state.
+export function rankingParticipation(profiles){
+ const byName=(a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ar')||String(a.id).localeCompare(String(b.id));
+ const draft=profiles.filter(s=>status(s)==='draft').sort((a,b)=>String(b.last||'').localeCompare(String(a.last||''))||byName(a,b));
+ const none=profiles.filter(s=>status(s)==='none').sort(byName);
+ const submitted=profiles.filter(s=>status(s)==='submitted');
+ return {draft,none,submitted,total:profiles.length};
+}
