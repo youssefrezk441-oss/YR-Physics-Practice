@@ -77,3 +77,17 @@ export function rankingParticipation(profiles){
  const submitted=profiles.filter(s=>status(s)==='submitted');
  return {draft,none,submitted,total:profiles.length};
 }
+
+// Display order only: participation first, then weighted first-attempt performance.
+// Do not mutate filtered profiles or change official competition ranks.
+export function matrixParticipationOrder(profiles){
+ const draftAnswers=s=>sum(s.rows.filter(a=>!a.submitted),'answered');
+ return [...profiles].sort((a,b)=>
+  b.submissions-a.submissions||
+  (b.first??-1)-(a.first??-1)||
+  b.rows.length-a.rows.length||
+  draftAnswers(b)-draftAnswers(a)||
+  String(a.name||'').localeCompare(String(b.name||''),'ar')||
+  String(a.id).localeCompare(String(b.id))
+ );
+}
