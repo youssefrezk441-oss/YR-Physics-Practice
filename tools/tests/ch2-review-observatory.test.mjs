@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {metrics,studentMetrics,questionMetrics,ideaFor,ideaMetrics,matches,esc,rankStudents,rankIndex,rankingParticipation} from '../../ch2-review-observatory-model.mjs';
+import {metrics,studentMetrics,questionMetrics,ideaFor,ideaMetrics,matches,esc,rankStudents,rankIndex,rankingParticipation,matrixParticipationOrder} from '../../ch2-review-observatory-model.mjs';
 const w=[{slug:'flux-v1',published_at:'2026-12-01T00:00:00Z'},{slug:'wire',published_at:'2026-12-06T00:00:00Z'}];
 const s=[{id:'1',name:'Test A',group:'X'},{id:'2',name:'Test B',group:'X'},{id:'3',name:'Test C',group:'Y'}];
 const a=[{student:'1',slug:'flux-v1',submitted:true,first:8,mastered:10,points:10,questions:[{id:'K004-1',status:'repaired',initial_blank:false},{id:'B003-1',status:'correct',initial_blank:false}]},{student:'1',slug:'wire',submitted:true,first:0,mastered:0,points:20,questions:[{id:'1',status:'blank',initial_blank:true}]},{student:'2',slug:'flux-v1',submitted:false,first:0,mastered:0,points:10,questions:[]}];
@@ -86,4 +86,31 @@ test('rank tab renders both unranked participation sections and visible totals',
  assert.match(js,/unrankedTable\(participation.draft,true\)/);
  assert.match(js,/unrankedTable\(participation.none,false\)/);
  assert.match(js,/kpi\('الطلاب المعروضون',participation.total/);
+});
+
+test('matrix sorts by submitted count, weighted performance, then saved draft progress without mutation',()=>{
+ const ws=[{slug:'a',points:10},{slug:'b',points:30},{slug:'c',points:20}];
+ const roster=['none','draft-small','draft-large','zero','perfect-one','lower-two','higher-two','draft-wide','tie-two'].map(id=>({id,name:id,group:'X'}));
+ const row=(student,slug,first,submitted=true,answered=0)=>({student,slug,first,mastered:first,points:ws.find(w=>w.slug===slug).points,submitted,answered});
+ const attempts=[row('draft-small','a',0,false,1),row('draft-large','a',0,false,9),row('draft-wide','a',0,false,1),row('draft-wide','b',0,false,1),row('zero','a',0),row('perfect-one','a',10),row('lower-two','a',10),row('lower-two','b',12),row('higher-two','a',5),row('higher-two','b',27),row('tie-two','a',8),row('tie-two','b',24),row('tie-two','c',0,false,2)];
+ const profiles=roster.map(s=>studentMetrics(s,attempts,ws));
+ const before=profiles.map(s=>s.id);
+ const ranksBefore=[...rankIndex(roster,attempts,ws).global];
+ const ordered=matrixParticipationOrder(profiles);
+ assert.deepEqual(ordered.map(s=>s.id),['tie-two','higher-two','lower-two','perfect-one','zero','draft-wide','draft-large','draft-small','none']);
+ assert.equal(ordered[0].first,80);
+ assert.equal(ordered.find(s=>s.id==='zero').first,0);
+ assert.equal(ordered.at(-1).first,null);
+ assert.deepEqual(profiles.map(s=>s.id),before);
+ assert.deepEqual([...rankIndex(roster,attempts,ws).global],ranksBefore);
+ assert.deepEqual(matrixParticipationOrder(profiles.filter(s=>s.id==='zero'||s.id==='none')).map(s=>s.id),['zero','none']);
+ assert.deepEqual(matrixParticipationOrder([]),[]);
+});
+test('matrix shows official global rank, submitted count and performance using sorted filtered profiles',()=>{
+ const js=readFileSync(new URL('../../ch2-review-observatory.js',import.meta.url),'utf8');
+ const matrix=js.slice(js.indexOf('function matrix(f)'),js.indexOf('function questions(f)'));
+ assert.match(matrix,/matrixParticipationOrder\(f\.profiles\)/);
+ assert.match(matrix,/ranks\.global\.get\(s\.id\)\?\.rank/);
+ assert.match(matrix,/s\.submissions/);
+ assert.match(matrix,/pct\(s\.first\)/);
 });
