@@ -1,6 +1,6 @@
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/+esm';
 import {loadAdminAccess} from './admin-access.js';
-import {ratio,pct,esc,title,titles,metrics,studentMetrics,questionMetrics,ideaMetrics,status,matches,date,rankStudents,rankIndex,sum,rankingParticipation} from './ch2-review-observatory-model.mjs?v=20261208-all-students';
+import {ratio,pct,esc,title,titles,metrics,studentMetrics,questionMetrics,ideaMetrics,status,matches,date,rankStudents,rankIndex,sum,rankingParticipation,matrixParticipationOrder} from './ch2-review-observatory-model.mjs?v=20261208-matrix-order';
 const sb=createClient('https://ltjdhconuiqblxfjzpzj.supabase.co','sb_publishable_-7SIdrqTmUibqpA7mXXrgg_SHz9EJRr',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id), E=esc;
 let data=null, tab='overview', selected=null, busy=false, generation=0, owner=null, timer=null, sort='priority', rankMetric='first', ranks=null;
@@ -76,7 +76,8 @@ function students(f){
  return panel('دليل الطلاب — '+rows.length,'<div class="section-head"><span class="sub">اضغط على الاسم لتفاصيل الطالب.</span><div><label for="sort">الترتيب: </label><select id="sort"><option value="priority" '+(sort==='priority'?'selected':'')+'>أولوية المتابعة</option><option value="rank" '+(sort==='rank'?'selected':'')+'>المركز العام الرسمي</option><option value="name" '+(sort==='name'?'selected':'')+'>الاسم</option><option value="first" '+(sort==='first'?'selected':'')+'>أعلى محاولة أولى</option><option value="last" '+(sort==='last'?'selected':'')+'>آخر نشاط</option></select></div></div>'+table(['المركز العام','مركز المجموعة','الطالب','الكود','المجموعة','الحالة','ورش بدأها','ورش سلّمها','أول محاولة','الإتقان','إتقان كامل','آخر تحديث'],rows.map(s=>tr([E(rankLabel(ranks.global.get(s.id)?.rank)),E(rankLabel(ranks.groups.get(s.id))),btn('student',s.id,s.name||s.id),E(s.id),E(s.group),rowStatus(s),s.rows.length,s.submissions+' / '+f.ws.length,pct(s.first),pct(s.mastered),s.full,E(date(s.last))]))));
 }
 function matrix(f){
- return panel('خريطة المشاركة',legend+table(['الطالب',...f.ws.map(title)],f.profiles.map(s=>tr([btn('student',s.id,s.name||s.id),...f.ws.map(w=>{const a=s.rows.find(x=>x.slug===w.slug);return btn('student',s.id,!a?'—':a.submitted?pct(ratio(a.first,a.points)):a.answered+' / '+a.points,'matrix '+(!a?'none':a.submitted?'submitted':'draft'))})])),'matrix'),'الأخضر = درجة المحاولة الأولى، البرتقالي = عدد المطالب المجاب عنها قبل التسليم، الرمادي = لا سجل.');
+ const rows=matrixParticipationOrder(f.profiles);
+ return panel('خريطة المشاركة',legend+table(['الطالب','المركز العام الرسمي','ورش سلّمها','متوسط أول محاولة',...f.ws.map(title)],rows.map(s=>tr([btn('student',s.id,s.name||s.id),E(rankLabel(ranks.global.get(s.id)?.rank)),s.submissions+' / '+f.ws.length,pct(s.first),...f.ws.map(w=>{const a=s.rows.find(x=>x.slug===w.slug);return btn('student',s.id,!a?'—':a.submitted?pct(ratio(a.first,a.points)):a.answered+' / '+a.points,'matrix '+(!a?'none':a.submitted?'submitted':'draft'))})])),'matrix'),'الترتيب حسب عدد الورش المسلّمة ثم متوسط المحاولة الأولى الموزون بدرجات الورش المسلّمة، ثم التقدم المحفوظ. المركز العام الرسمي مستقل عن ترتيب العرض والفلاتر. الأخضر = درجة المحاولة الأولى، البرتقالي = عدد المطالب المجاب عنها قبل التسليم، الرمادي = لا سجل.');
 }
 function questions(f){
  const qs=questionMetrics(f.attempts), ideas=ideaMetrics(qs);
