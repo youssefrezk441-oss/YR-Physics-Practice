@@ -6,7 +6,7 @@ import path from "node:path";
 import {chromium} from "playwright";
 const dir=path.resolve(process.cwd(),"_site_identity");
 const mockSupabase=String.raw`export function createClient(){return{
- auth:{getSession:async()=>({data:{session:{access_token:'synthetic-visual-token',user:{id:'visual-demo',app_metadata:{role:'student'}}}}}),signOut:async()=>({error:null})},
+ auth:{getSession:async()=>({data:{session:{access_token:'synthetic-visual-token',user:{id:'visual-demo',app_metadata:{role:'student'}}}}}),signOut:async()=>({error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
  rpc:async(name,args)=>({data:name==='yr_c2_exam_portal'&&args?.p_action==='ping'?{available:true}:null,error:null}),
  functions:{invoke:async(name,{body}={})=>{
   if(name==='student-identity'&&body?.action==='config')return{data:{ok:true,registration_enabled:true,profile_enforcement_enabled:true,profile_update_enabled:true}};
