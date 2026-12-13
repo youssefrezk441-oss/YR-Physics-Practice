@@ -157,7 +157,7 @@ test("grade-two learning displays its existing chapter catalog without exposing 
   assert.equal(await page.locator("#yrLearnView .yrChapterTabs").isVisible(),true);
   assert.match(await page.locator("#yrLearningContent").textContent(),/القياس الفيزيائي/);
   assert.match(await page.locator("#yrLearningContent").textContent(),/لم تُفتح بعد/);
-  assert.equal(await page.locator("#yrLearningContent .yrG2Action").count(),0,"unpublished activities must remain unavailable");
+  assert.equal(await page.locator("#yrLearningContent .yrG2StageBody .yrG2Action").count(),0,"unpublished catalog activities must remain unavailable; existing reference links are separate");
   await page.locator('#yrLearnView [data-yr-chapter="3"]').click();
   assert.match(await page.locator("#yrLearningContent").textContent(),/القوة والحركة/);
   assert.doesNotMatch(await page.locator("#yrLearningContent").textContent(),/ورش الفصل الثاني/);
