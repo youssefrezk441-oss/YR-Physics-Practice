@@ -139,7 +139,7 @@ test("student workspace routes separate chapter-specific learning and review wit
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve))}
 });
 
-test("grade-two learning stays available without a fabricated chapter assignment",{skip:!fs.existsSync(dir)},async()=>{
+test("grade-two learning displays its existing chapter catalog without exposing third-grade results",{skip:!fs.existsSync(dir)},async()=>{
  const server=serve();await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||chromium.executablePath(),args:["--no-sandbox"]});
  try{
@@ -153,9 +153,13 @@ test("grade-two learning stays available without a fabricated chapter assignment
   await page.locator("#dashboardView").waitFor({state:"visible",timeout:18000});
   assert.equal(await page.locator("#openCh2ExamReview").isVisible(),false,"grade two must never see grade-three comprehensive results");
   await page.locator('.yrMobileNav [data-yr-go="learning"]').click();
-  await page.waitForFunction(()=>document.querySelector("#yrLearnView .yrChapterTabs")?.classList.contains("hidden"));
-  assert.equal(await page.locator("#yrLearnView .yrChapterTabs").isVisible(),false);
-  assert.match(await page.locator("#yrLearnView").textContent(),/تصنيفها إلى فصول مؤجل/);
+  await page.locator('#yrLearnView [data-yr-chapter="3"]').waitFor({state:"visible",timeout:5000});
+  assert.equal(await page.locator("#yrLearnView .yrChapterTabs").isVisible(),true);
+  assert.match(await page.locator("#yrLearningContent").textContent(),/القياس الفيزيائي/);
+  assert.match(await page.locator("#yrLearningContent").textContent(),/لم تُفتح بعد/);
+  assert.equal(await page.locator("#yrLearningContent .yrG2Action").count(),0,"unpublished activities must remain unavailable");
+  await page.locator('#yrLearnView [data-yr-chapter="3"]').click();
+  assert.match(await page.locator("#yrLearningContent").textContent(),/القوة والحركة/);
   assert.doesNotMatch(await page.locator("#yrLearningContent").textContent(),/ورش الفصل الثاني/);
   await page.locator('.yrMobileNav [data-yr-go="review"]').click();
   assert.equal(await page.locator("#yrReviewView .yrChapterTabs").isVisible(),false);
