@@ -169,21 +169,29 @@ test("grade-two learning displays its existing chapter catalog without exposing 
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve))}
 });
 
-test("private comprehensive portal with synthetic data preserves attempts and anonymous ties at desktop and mobile",{skip:!fs.existsSync(dir)},async()=>{
+test("private comprehensive portal with synthetic data preserves attempts and named ties with brand identity at desktop and mobile",{skip:!fs.existsSync(dir)},async()=>{
  const server=serve();await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||chromium.executablePath(),args:["--no-sandbox"]});
  try{
   fs.mkdirSync("yr-internal-previews",{recursive:true});
   const mock=mockSupabase.replace("rpc:async(name,args)=>({data:name==='yr_c2_exam_portal'&&args?.p_action==='ping'?{available:true}:null,error:null}),","rpc:async(name,args)=>{\n const result={name:'طالبة تجريبية',result:{mcq:18,essay:5,raw:23,adj:25,rank:12,female:true,msg:'رسالة تجريبية خاصة',wrong:[1,2]},ready:75,final:48,place:14,leaders:[1,2,3,4,4,5,6,6,7,7,8,8,9,9,10,10,10].map((place,i)=>({place,name:'طالب تجريبي '+(i+1),score:60-place})),completed:[]};\n if(args.p_action==='home')return {data:result,error:null};\n if(args.p_action==='question')return {data:{skill:'فكرة تجريبية',solution:'شرح تجريبي',law:'I=V/R',links:['A1']},error:null};\n if(args.p_action==='exercise')return {data:{text:'تدريب تجريبي',parts:1,essay:false},error:null};\n if(args.p_action==='answer')return {data:{response:args.p_response,ans:['أ'],correct:true},error:null};\n return {data:{available:true},error:null}\n },");
   assert.notEqual(mock,mockSupabase);
-  for(const [width,height] of [[1440,900],[390,844],[320,800]]){
+  for(const [width,height,theme] of [[1440,900,"light"],[390,844,"light"],[320,800,"light"],[1440,900,"dark"],[390,844,"dark"]]){
     const page=await browser.newPage({viewport:{width,height}});
+    await page.addInitScript(mode=>localStorage.setItem("yr-theme",mode),theme);
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
     await page.route("https://cdn.jsdelivr.net/**",route=>route.fulfill({status:200,contentType:"text/javascript",body:mock}));
     await page.route("https://fonts.googleapis.com/**",route=>route.abort());
     await page.goto("http://127.0.0.1:"+server.address().port+"/student-ch2-exam-review.html",{waitUntil:"domcontentloaded"});
     await page.locator("#app").waitFor({state:"visible",timeout:10000});
     assert.match(await page.locator("#outcome").textContent(),/لم تجتازي/);
+    assert.equal(await page.locator("html").getAttribute("data-theme"),theme);
+    assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue("--forest-solid").trim()),"#0E5948");
+    assert.equal(await page.locator(".section-heading svg").count(),3);
+    assert.equal(await page.locator(".podium-medal svg").count(),3);
+    assert.equal(await page.locator(".pathway svg").count(),3);
+    assert.equal(await page.locator(".metric-label svg").count(),8);
+    assert.ok(await page.locator(".review-brand img").evaluate(img=>img.complete&&img.naturalWidth>0));
     assert.doesNotMatch(await page.locator("#leaders").textContent(),/إجمالي المكرمين/);
     assert.equal(await page.locator("#leaders .honor-student").count(),17);
     assert.equal(await page.locator("#leaders .honor-row").last().locator(".honor-student").count(),3);
@@ -193,7 +201,7 @@ test("private comprehensive portal with synthetic data preserves attempts and an
     assert.match(await page.locator("#finalScore").textContent(),/25 \/ 60/);
     assert.equal(await page.locator("#leaders .honor-row").count(),7);
     assert.equal(await page.locator("#leaders .podium-place").count(),3);
-    if(width!==320)await page.screenshot({path:"yr-internal-previews/ch2-result-"+width+".png",fullPage:true});
+    if(width!==320)await page.screenshot({path:"yr-internal-previews/ch2-result-"+width+"-"+theme+".png",fullPage:true});
     await page.locator('[data-question="1"]').click();
     await page.locator("#questionProgress").waitFor();
     assert.equal(await page.locator(".fraction").count(),1);
@@ -206,8 +214,8 @@ test("private comprehensive portal with synthetic data preserves attempts and an
     await page.locator("#exercise .outcome").waitFor();
     assert.match(await page.locator("#exercise").textContent(),/الإجابة النموذجية/);
     assert.match(await page.locator("#questionProgress").textContent(),/1 \/ 1/);
-    assert.match(await page.locator('[data-ref="A1"]').textContent(),/✓/);
-    if(width!==320)await page.screenshot({path:"yr-internal-previews/ch2-workshop-"+width+".png",fullPage:true});
+    assert.equal(await page.locator('[data-ref="A1"] .nav-check svg').count(),1);
+    if(width!==320)await page.screenshot({path:"yr-internal-previews/ch2-workshop-"+width+"-"+theme+".png",fullPage:true});
     await page.locator("#next").click();
     await page.locator('[data-question="2"].reviewed').waitFor();
     await page.locator("#prev").click();
