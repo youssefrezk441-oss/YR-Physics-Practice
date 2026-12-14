@@ -30,6 +30,17 @@ jobs:
           grep -q 'yrDashboardHero' _site_identity/student.html
           grep -q 'yrInternalTop' _site_identity/student.html
           test -s _site_identity/student-internal-identity-v1.css
+      - name: Test honor RPC in isolated PostgreSQL with synthetic users
+        run: |
+          docker run -d --name yr-honor-pg -e POSTGRES_PASSWORD=test postgres:17
+          for i in $(seq 1 30); do
+            if docker exec yr-honor-pg pg_isready -U postgres; then break; fi
+            sleep 1
+          done
+          docker exec yr-honor-pg mkdir -p /tools/sql /tools/tests
+          docker cp tools/sql/ch2_exam_honor_display.sql yr-honor-pg:/tools/sql/ch2_exam_honor_display.sql
+          docker cp tools/tests/ch2_exam_honor_auth.test.sql yr-honor-pg:/tools/tests/ch2_exam_honor_auth.test.sql
+          docker exec -w / yr-honor-pg psql -U postgres -v ON_ERROR_STOP=1 -f tools/tests/ch2_exam_honor_auth.test.sql
       - name: Install isolated browser for real compiled dashboard
         run: |
           npm install --no-save --ignore-scripts playwright@1.56.1
