@@ -4,3 +4,5 @@
 
 /* Preserve the natural order of numeric fractions in RTL. */
 .progress-stat b{direction:ltr;text-align:right;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+
+.honor-names{display:grid;gap:6px;min-width:0}.honor-student{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:6px 0}.honor-student+.honor-student{border-top:1px solid #dce4ee}.honor-name{font-weight:700;font-size:14px;overflow-wrap:anywhere;min-width:0}.honor-score{direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums;color:#826322;font-size:14px!important}.podium .honor-student{flex-direction:column;gap:3px}.podium-place.first .honor-score{color:#f1d18a}.podium-place.first .honor-student+.honor-student{border-color:#ffffff30}@media(max-width:550px){.podium .honor-name{font-size:12px}.podium .honor-score{font-size:12px!important}.honor-name{font-size:13px}.honor-row{align-items:start}}

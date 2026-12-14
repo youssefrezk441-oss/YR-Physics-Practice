@@ -174,7 +174,7 @@ test("private comprehensive portal with synthetic data preserves attempts and an
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||chromium.executablePath(),args:["--no-sandbox"]});
  try{
   fs.mkdirSync("yr-internal-previews",{recursive:true});
-  const mock=mockSupabase.replace("rpc:async(name,args)=>({data:name==='yr_c2_exam_portal'&&args?.p_action==='ping'?{available:true}:null,error:null}),","rpc:async(name,args)=>{\n const result={name:'طالبة تجريبية',result:{mcq:18,essay:5,raw:23,adj:25,rank:12,female:true,msg:'رسالة تجريبية خاصة',wrong:[1,2]},ready:75,final:48,place:14,leaders:[1,2,3,4,4,5,6,6,7,7,8,8,9,9,10,10,10].map(place=>({place})),completed:[]};\n if(args.p_action==='home')return {data:result,error:null};\n if(args.p_action==='question')return {data:{skill:'فكرة تجريبية',solution:'شرح تجريبي',law:'I=V/R',links:['A1']},error:null};\n if(args.p_action==='exercise')return {data:{text:'تدريب تجريبي',parts:1,essay:false},error:null};\n if(args.p_action==='answer')return {data:{response:args.p_response,ans:['أ'],correct:true},error:null};\n return {data:{available:true},error:null}\n },");
+  const mock=mockSupabase.replace("rpc:async(name,args)=>({data:name==='yr_c2_exam_portal'&&args?.p_action==='ping'?{available:true}:null,error:null}),","rpc:async(name,args)=>{\n const result={name:'طالبة تجريبية',result:{mcq:18,essay:5,raw:23,adj:25,rank:12,female:true,msg:'رسالة تجريبية خاصة',wrong:[1,2]},ready:75,final:48,place:14,leaders:[1,2,3,4,4,5,6,6,7,7,8,8,9,9,10,10,10].map((place,i)=>({place,name:'طالب تجريبي '+(i+1),score:60-place})),completed:[]};\n if(args.p_action==='home')return {data:result,error:null};\n if(args.p_action==='question')return {data:{skill:'فكرة تجريبية',solution:'شرح تجريبي',law:'I=V/R',links:['A1']},error:null};\n if(args.p_action==='exercise')return {data:{text:'تدريب تجريبي',parts:1,essay:false},error:null};\n if(args.p_action==='answer')return {data:{response:args.p_response,ans:['أ'],correct:true},error:null};\n return {data:{available:true},error:null}\n },");
   assert.notEqual(mock,mockSupabase);
   for(const [width,height] of [[1440,900],[390,844],[320,800]]){
     const page=await browser.newPage({viewport:{width,height}});
@@ -185,7 +185,10 @@ test("private comprehensive portal with synthetic data preserves attempts and an
     await page.locator("#app").waitFor({state:"visible",timeout:10000});
     assert.match(await page.locator("#outcome").textContent(),/لم تجتازي/);
     assert.doesNotMatch(await page.locator("#leaders").textContent(),/إجمالي المكرمين/);
-    assert.match(await page.locator("#leaders .honor-row").last().textContent(),/#10.*3 طلاب متعادلون/);
+    assert.equal(await page.locator("#leaders .honor-student").count(),17);
+    assert.equal(await page.locator("#leaders .honor-row").last().locator(".honor-student").count(),3);
+    assert.match(await page.locator("#leaders .honor-row").last().textContent(),/طالب تجريبي 17/);
+    assert.match(await page.locator("#leaders .honor-row").last().textContent(),/50 \/ 60/);
     assert.equal(await page.locator("#examHonor").isVisible(),true);
     assert.match(await page.locator("#finalScore").textContent(),/25 \/ 60/);
     assert.equal(await page.locator("#leaders .honor-row").count(),7);
