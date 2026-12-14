@@ -7,6 +7,9 @@ on:
       - "student-base.html"
       - "student-internal-identity-v1.css"
       - "tools/tests/yr-internal-identity.test.mjs"
+      - "student-ch2-exam-review.*"
+      - "tools/tests/yr-internal-visual.test.mjs"
+      - ".github/workflows/yr-internal-identity-check.yml"
   workflow_dispatch:
 permissions:
   contents: read
