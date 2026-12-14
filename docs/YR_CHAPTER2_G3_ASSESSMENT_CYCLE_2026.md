@@ -77,3 +77,12 @@ The Chapter 2 readiness formula is 40% quizzes, 10% attendance, 10% homework rec
 The migration adds the scoring function and its two private configuration tables. With the original cycle weights, the public board continues to receive the previous results. After the updated Edge Functions and Pages build are available, activate the scoring model only for the live Chapter 2 cycle by setting its weight JSON to `{"assessment_model":"chapter2_sources","quizzes":40,"platform":30,"homework":10,"attendance":10,"online_homework":10}`.
 
 For rollback, restore the prior weight JSON on the live cycle `{"quizzes":40,"homework":20,"platform":30,"attendance":10}`. The calculation then follows the original path. Keep the release's pre-change function definitions and cycle settings available for recovery.
+
+
+## 2026-12-14 — Comprehensive exam podium visual refresh
+
+- Scope: student-ch2-exam-review HTML asset version 20261214f, CSS and renderer presentation only. Base published commit: 6b82fbc6c97255f698ffbadcdd51d9196ec39b4f.
+- First place centered and raised on desktop, full-width above silver/bronze on mobile; decorative SVG crown, laurels and medals; forest/gold identity, dark theme and reduced motion.
+- Existing approved names, ranks, grades, all ties and ranks 4–10 are unchanged. No database, journey ranking, retake or workshop changes. No honoree total.
+- Local isolated Chromium fixture passed desktop (1280), mobile (390/320), light/dark, long names, ties, empty state and all remaining ranks. The repository browser regression exercises actual renderer and CSS in Pages CI.
+- Release status: candidate pending Pages verification; see PR and Deploy GitHub Pages run for actual deployment status. Rollback: revert visual PR only.
