@@ -184,7 +184,9 @@ test("private comprehensive portal with synthetic data preserves attempts and an
     await page.goto("http://127.0.0.1:"+server.address().port+"/student-ch2-exam-review.html",{waitUntil:"domcontentloaded"});
     await page.locator("#app").waitFor({state:"visible",timeout:10000});
     assert.match(await page.locator("#outcome").textContent(),/لم تجتازي/);
-    assert.match(await page.locator("#leaders").textContent(),/إجمالي المكرمين: 17/);
+    assert.doesNotMatch(await page.locator("#leaders").textContent(),/إجمالي المكرمين/);
+    assert.match(await page.locator("#leaders .honor-row").last().textContent(),/#10.*3 طلاب متعادلون/);
+    assert.equal(await page.locator("#examHonor").isVisible(),true);
     assert.match(await page.locator("#finalScore").textContent(),/25 \/ 60/);
     assert.equal(await page.locator("#leaders .honor-row").count(),7);
     assert.equal(await page.locator("#leaders .podium-place").count(),3);
