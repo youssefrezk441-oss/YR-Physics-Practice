@@ -57,6 +57,7 @@ test("real compiled YR dashboard renders without horizontal overflow in light an
    await page.locator("#dashboardView").waitFor({state:"visible",timeout:18000});
    await page.locator("#openCh2ExamReview").waitFor({state:"visible",timeout:5000});
    assert.equal(await page.locator("#openCh2ExamReview").getAttribute("href"),"./student-ch2-exam-review.html");
+   assert.equal(await page.locator("#dashboardView > :first-child").getAttribute("id"),"openCh2ExamReview");
    for(const theme of ["light","dark"]){
     await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
     const dimensions=await page.evaluate(()=>({
@@ -165,5 +166,50 @@ test("grade-two learning displays its existing chapter catalog without exposing 
   assert.equal(await page.locator("#yrReviewView .yrChapterTabs").isVisible(),false);
   assert.match(await page.locator("#yrReviewContent").textContent(),/غير مفعّلة حاليًا/);
   await page.close();
+ }finally{await browser.close();await new Promise(resolve=>server.close(resolve))}
+});
+
+test("private comprehensive portal with synthetic data preserves attempts and anonymous ties at desktop and mobile",{skip:!fs.existsSync(dir)},async()=>{
+ const server=serve();await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||chromium.executablePath(),args:["--no-sandbox"]});
+ try{
+  fs.mkdirSync("yr-internal-previews",{recursive:true});
+  const mock=mockSupabase.replace("rpc:async(name,args)=>({data:name==='yr_c2_exam_portal'&&args?.p_action==='ping'?{available:true}:null,error:null}),","rpc:async(name,args)=>{\n const result={name:'طالبة تجريبية',result:{mcq:18,essay:5,raw:23,adj:25,rank:12,female:true,msg:'رسالة تجريبية خاصة',wrong:[1,2]},ready:75,final:48,place:14,leaders:[1,2,3,4,4,5,6,6,7,7,8,8,9,9,10,10,10].map(place=>({place})),completed:[]};\n if(args.p_action==='home')return {data:result,error:null};\n if(args.p_action==='question')return {data:{skill:'فكرة تجريبية',solution:'شرح تجريبي',law:'I=V/R',links:['A1']},error:null};\n if(args.p_action==='exercise')return {data:{text:'تدريب تجريبي',parts:1,essay:false},error:null};\n if(args.p_action==='answer')return {data:{response:args.p_response,ans:['أ'],correct:true},error:null};\n return {data:{available:true},error:null}\n },");
+  assert.notEqual(mock,mockSupabase);
+  for(const [width,height] of [[1440,900],[390,844],[320,800]]){
+    const page=await browser.newPage({viewport:{width,height}});
+    const errors=[];page.on('pageerror',error=>errors.push(error.message));
+    await page.route("https://cdn.jsdelivr.net/**",route=>route.fulfill({status:200,contentType:"text/javascript",body:mock}));
+    await page.route("https://fonts.googleapis.com/**",route=>route.abort());
+    await page.goto("http://127.0.0.1:"+server.address().port+"/student-ch2-exam-review.html",{waitUntil:"domcontentloaded"});
+    await page.locator("#app").waitFor({state:"visible",timeout:10000});
+    assert.match(await page.locator("#outcome").textContent(),/لم تجتازي/);
+    assert.match(await page.locator("#leaders").textContent(),/إجمالي المكرمين: 17/);
+    assert.match(await page.locator("#finalScore").textContent(),/25 \/ 60/);
+    assert.equal(await page.locator("#leaders .honor-row").count(),7);
+    assert.equal(await page.locator("#leaders .podium-place").count(),3);
+    if(width!==320)await page.screenshot({path:"yr-internal-previews/ch2-result-"+width+".png",fullPage:true});
+    await page.locator('[data-question="1"]').click();
+    await page.locator("#questionProgress").waitFor();
+    assert.equal(await page.locator(".fraction").count(),1);
+    assert.equal(await page.locator('[data-question="1"]').getAttribute("aria-current"),"true");
+    await page.locator('[data-ref="A1"]').click();
+    await page.locator("#exercise form").waitFor();
+    assert.doesNotMatch(await page.locator("#exercise").textContent(),/الإجابة النموذجية/);
+    await page.locator("#exercise input").first().check();
+    await page.locator("#exercise button[type=submit]").click();
+    await page.locator("#exercise .outcome").waitFor();
+    assert.match(await page.locator("#exercise").textContent(),/الإجابة النموذجية/);
+    assert.match(await page.locator("#questionProgress").textContent(),/1 \/ 1/);
+    assert.match(await page.locator('[data-ref="A1"]').textContent(),/✓/);
+    if(width!==320)await page.screenshot({path:"yr-internal-previews/ch2-workshop-"+width+".png",fullPage:true});
+    await page.locator("#next").click();
+    await page.locator('[data-question="2"].reviewed').waitFor();
+    await page.locator("#prev").click();
+    await page.locator('[data-question="1"][aria-current=true]').waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
+    assert.deepEqual(errors,[]);
+    await page.close();
+  }
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve))}
 });
