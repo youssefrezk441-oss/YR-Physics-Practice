@@ -30,3 +30,36 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 
 /* The active question must remain visually distinct after review. */
 .question-nav button[aria-current=true],#exercises button[aria-current=true]{background:var(--forest-solid);color:#fff;border-color:var(--forest-solid)}
+
+
+/* CH2 honor podium only — rank data and the remaining honor rows stay intact. */
+#leaders .podium{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"second first third";direction:ltr;align-items:stretch;gap:14px;margin:38px 0 24px;padding:18px 0 0;isolation:isolate}
+#leaders .podium-place{--metal:#849691;--metal-light:#eef4f1;--metal-dark:#50655e;--award-ink:#25443b;--award-bg:#edf3ef;--award-edge:#aabcb4;position:relative;direction:rtl;isolation:isolate;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;min-height:236px;padding:17px 12px 20px;border:1px solid var(--award-edge);border-radius:22px 22px 12px 12px;background:radial-gradient(ellipse at 50% 0%,#fff9,transparent 55%),linear-gradient(155deg,var(--metal-light),var(--award-bg));color:var(--award-ink);box-shadow:0 9px 22px #133d3310,inset 0 0 0 3px #ffffff38;animation:ch2-award-in .55s ease-out backwards;transition:transform .22s ease,box-shadow .22s ease}
+#leaders .podium-place::before{content:"";position:absolute;inset:auto 0 0;height:8px;border-radius:0 0 11px 11px;background:linear-gradient(90deg,var(--metal-dark),var(--metal-light),var(--metal),var(--metal-dark));pointer-events:none}
+#leaders .podium-place.second{grid-area:second;margin-top:64px;animation-delay:.09s}
+#leaders .podium-place.third{grid-area:third;margin-top:64px;--metal:#b67c51;--metal-light:#fff0df;--metal-dark:#89532e;--award-ink:#694326;--award-bg:#f1e2d3;--award-edge:#c49a77;animation-delay:.16s}
+#leaders .podium-place.first{grid-area:first;--metal:#d6a149;--metal-light:#ffe5a4;--metal-dark:#926021;--award-ink:#fff3d2;--award-bg:#133d33;--award-edge:#d6a149;min-height:300px;padding:16px 15px 24px;border:2px solid transparent;background:radial-gradient(ellipse at 50% 0%,#d6a14936,transparent 57%),linear-gradient(150deg,#0e5948,#133d33 72%) padding-box,linear-gradient(135deg,#fff0ba,#a16b29 32%,#f3d48a 60%,#996022) border-box;background-clip:padding-box,padding-box,border-box;background-origin:border-box;box-shadow:0 13px 27px #133d3330,inset 0 0 0 4px #d6a14924;animation-delay:0s}
+#leaders .podium-place.first::after{content:"";position:absolute;inset:7px;border:1px solid #d6a14950;border-radius:15px 15px 7px 7px;pointer-events:none;z-index:-1}
+#leaders .podium-medal{display:block;width:88px;height:88px;border:0;border-radius:0;background:none;color:inherit;margin:-2px 0 0;filter:drop-shadow(0 5px 4px #133d3320)}
+#leaders .podium-medal svg{display:block;width:100%;height:100%}
+#leaders .first .podium-medal{width:146px;height:103px;margin-top:-47px;filter:drop-shadow(0 6px 5px #092a2380)}
+#leaders .podium-rank{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:800;line-height:1.2;color:var(--award-ink)}
+#leaders .podium-rank strong{font-size:38px;line-height:1;direction:ltr;color:inherit;font-weight:900}
+#leaders .first .podium-rank strong{font-size:47px;color:#ffe5a4}
+#leaders .podium-title{font-size:14px;line-height:1.4;font-weight:900;color:var(--award-ink);margin:0;letter-spacing:.02em}
+#leaders .first .podium-title{font-size:17px;color:#ffe5a4;border-block:1px solid #d6a14955;padding:4px 16px}
+#leaders .podium .honor-names{gap:2px;margin-top:3px}
+#leaders .podium .honor-student{padding:8px 1px;gap:5px}
+#leaders .podium .honor-student+.honor-student{border-color:var(--award-edge)}
+#leaders .first .honor-student+.honor-student{border-color:#d6a14950}
+#leaders .podium .honor-name{font-size:clamp(15px,1.65vw,19px);line-height:1.5;max-width:100%;font-weight:800;overflow-wrap:anywhere;color:var(--award-ink)}
+#leaders .first .honor-name{font-size:clamp(17px,1.9vw,22px);color:#fff}
+#leaders .podium .honor-score{color:var(--award-ink);background:#ffffff65;border:1px solid var(--award-edge);border-radius:99px;font-size:15px!important;padding:3px 12px;line-height:1.4}
+#leaders .first .honor-score{color:#ffe5a4;background:#ffffff12;border-color:#d6a14970;font-size:17px!important}
+html[data-theme="dark"] #leaders .second{--metal-light:#b7c8c4;--award-ink:#edf7f4;--award-bg:#263e38;--award-edge:#708e83;background:radial-gradient(ellipse at 50% 0%,#9cb8ad35,transparent 62%),linear-gradient(145deg,#354c44,#20352e)}
+html[data-theme="dark"] #leaders .third{--metal-light:#f1c596;--award-ink:#ffe4c7;--award-bg:#3b2d25;--award-edge:#a57653;background:radial-gradient(ellipse at 50% 0%,#d59b6350,transparent 62%),linear-gradient(145deg,#544033,#302820)}
+html[data-theme="dark"] #leaders .podium .honor-score{background:#ffffff12}
+@keyframes ch2-award-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(hover:hover) and (pointer:fine){#leaders .podium-place:hover{transform:translateY(-4px);box-shadow:0 15px 32px #133d3330}}
+@media(max-width:600px){#leaders .podium{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"first first" "second third";gap:12px;margin:34px 0 18px;padding-top:16px;align-items:stretch}#leaders .podium-place{margin-top:0;min-height:210px;padding:14px 8px 18px;border-radius:18px 18px 12px 12px;gap:5px}#leaders .podium-place.first{min-height:250px;padding:14px 14px 20px}#leaders .first .podium-medal{width:136px;height:96px;margin-top:-42px}#leaders .podium-medal{width:68px;height:68px}#leaders .podium-rank strong{font-size:32px}#leaders .first .podium-rank strong{font-size:42px}#leaders .podium .honor-name{font-size:15px}#leaders .first .honor-name{font-size:19px}#leaders .podium .honor-score{font-size:13px!important;padding:3px 9px}#leaders .first .honor-score{font-size:16px!important}}
+@media(prefers-reduced-motion:reduce){#leaders .podium-place{animation:none;transition:none}#leaders .podium-place:hover{transform:none}}
