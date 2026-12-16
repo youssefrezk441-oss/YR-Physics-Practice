@@ -1,0 +1,68 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>رحلة الإتقان | الليزر</title>
+<style>*{box-sizing:border-box}body{margin:0;font:16px/1.6 Arial;background:#f2f6fb;color:#102a49;height:100dvh;display:flex;flex-direction:column}header{background:#102a49;color:white;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 3%}a{color:white}button,select{font:inherit;background:#fbd579;color:#142f49;border:none;padding:6px 15px;border-radius:12px;font-weight:bold}button:disabled{opacity:.6}#status{flex:1;min-width:145px}iframe{width:100%;flex:1;border:0}main{max-width:850px;margin:auto;padding:12px}article{background:white;padding:18px;margin:10px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<header><a href="./student.html">مساحتي</a><strong>الليزر</strong><span id="status" role="status">جارٍ التحميل…</span><button id="send" disabled>تسليم نهائي</button></header>
+<script type="module">
+import {sb} from './student-identity-api.js';
+const status=document.querySelector('#status'),send=document.querySelector('#send');
+const say=s=>status.textContent=s;
+let user;
+async function api(op,p={}){
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session||session.user.id!==user)throw Error();
+ const {data,error}=await sb.rpc('laser3',{op,p});
+ if(error||!data)throw Error();
+ return data;
+}
+async function grade(){
+ const q=await api('queue');
+ if(!q.uid){say('لا توجد إجابات بانتظار التصحيح');send.hidden=true;return}
+ say('تصحيح المقال · 9 درجات');send.textContent='اعتماد الدرجات';
+ const main=document.createElement('main');document.body.append(main);
+ for(const [id,x] of Object.entries(q.items)){
+ const card=document.createElement('article');
+ card.textContent=[id,'إجابة الطالب',x.response||'بلا إجابة','الإجابة النموذجية',x.answer,x.rubric,x.reason].filter(Boolean).join('\n')+'\n';
+ const s=document.createElement('select');s.name=id;s.add(new Option('اختر الدرجة',''));for(const v of [0,1])s.add(new Option(v,v));card.append(s);main.append(card)}
+ send.disabled=false;send.onclick=async()=>{
+ const marks={};for(const s of main.querySelectorAll('select')){if(!s.value){s.focus();return}marks[s.name]=Number(s.value)}
+ if(!confirm('اعتماد درجات المقال نهائيًا؟'))return;
+ send.disabled=true;try{await api('mark',{uid:q.uid,answers:marks});location.reload()}catch{say('تعذر الاعتماد. أعد تحميل الصفحة للتحقق.')}
+ };
+}
+async function start(){
+ user=(await sb.auth.getSession()).data.session?.user.id;
+ if(!user)throw Error();
+ sb.auth.onAuthStateChange((event,session)=>{if(session?.user.id!==user)location.replace('./student.html')});
+ if(location.search==='?grade')return grade();
+ let state=await api('state');
+ const html=await api('frame');
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(html))),v=>v.toString(16).padStart(2,'0')).join('');
+ if(digest!=='57d0e7cd78317df68f1f4a5624198fb9a85c7ca4598735b503f0841007415de7')throw Error();
+ const frame=document.createElement('iframe'),app='yr-ch07-laser-v3',token=crypto.randomUUID();
+ frame.title='ورشة رحلة الإتقان';frame.setAttribute('sandbox','allow-scripts');
+ const post=(type,extra={})=>frame.contentWindow.postMessage({app,token,type,...extra},'*');
+ let dirty=false,seq=0,timer,request='',chain=Promise.resolve(),busy=false;
+ function result(){say(state.essay==null?'الاختياري '+state.mcq+' من 51 · المقال قيد التصحيح':'النتيجة '+(state.mcq+state.essay)+' من 60 · المقال '+state.essay+' من 9')}
+ function write(answers,final,n){
+ chain=chain.then(async()=>{
+ try{state=await api(final?'submit':'save',{answers,rev:state.rev});
+ if(final){dirty=false;post('lock');result()}
+ else if(n===seq&&!busy){dirty=false;say('تم حفظ المسودة')}
+ }catch{dirty=true;say('تعذّر تأكيد الحفظ. احتفظ بإجاباتك وتحقق من الاتصال.');if(final){busy=false;send.disabled=false;frame.inert=false}}
+ });
+ }
+ window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}};
+ window.addEventListener('message',e=>{
+ const d=e.data;if(e.source!==frame.contentWindow||e.origin!=='null'||d?.app!==app||d.token!==token)return;
+ if(d.type==='ready'){if(state.locked)result();else{say('الحفظ تلقائي · تسليم نهائي واحد');send.disabled=false}return}
+ if(state.locked)return;
+ if(d.type==='change'&&!busy){dirty=true;say('جارٍ الحفظ…');clearTimeout(timer);const n=++seq;timer=setTimeout(()=>write(d.answers,false,n),650)}
+ if(d.type==='snapshot'&&request&&d.request===request){request='';clearTimeout(timer);busy=false;frame.inert=false;
+ if(!confirm('أجبت عن '+Object.keys(d.answers).length+' من 60. بعد التسليم لن تتمكن من التعديل. هل تؤكد؟')){send.disabled=false;write(d.answers,false,seq);return}
+ busy=true;frame.inert=true;dirty=true;say('جارٍ التسليم…');write(d.answers,true,++seq)}
+ });
+ send.onclick=()=>{busy=true;send.disabled=true;frame.inert=true;request=crypto.randomUUID();post('collect',{request});setTimeout(()=>{if(request){request='';busy=false;send.disabled=false;frame.inert=false;say('تعذر جمع الإجابات، حاول مرة أخرى')}},5000)};
+ frame.onload=()=>post('init',{answers:state.answers,locked:state.locked});
+ frame.srcdoc=html;document.body.append(frame);
+}
+start().catch(()=>say('تعذّر فتح الورشة. تأكد من الحساب والاتصال ثم أعد المحاولة.'));
+</script></html>
