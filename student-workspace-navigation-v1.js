@@ -225,6 +225,12 @@ function refreshLearning(){
  const openGroups=new Set(Array.from(box.querySelectorAll("details[data-yr-chapter-group][open]"),group=>group.dataset.yrChapterGroup));
  box.replaceChildren();
  const second=canSecondGrade(),third=canThirdGrade();
+ const tabs=$("yrLearnView")?.querySelector(".yrChapterTabs");
+ if(tabs){
+ let laser=tabs.querySelector('[data-yr-chapter="7"]');
+ if(third&&!second&&!laser){laser=document.createElement("button");laser.type="button";laser.setAttribute("role","tab");laser.dataset.yrChapter="7";laser.dataset.yrPanel="learning";laser.textContent="الفصل السابع";tabs.append(laser)}
+ if(!third||second){laser?.remove();if(chapters.learning==="7")chapters.learning="1"}
+ }
  syncGrade2Tabs($("yrLearnView")?.querySelector(".yrChapterTabs"),second);
  const heading=$("yrLearnView")?.querySelector(".yrWorkspacePageHead p");
  if(heading)heading.textContent=second
@@ -244,7 +250,11 @@ function refreshLearning(){
   return;
  }
  if(!second){
- if(ch==="1"){
+ if(ch==="7"){
+ const b=document.createElement("button");b.type="button";
+ fillEntry(b,"ورشة رحلة الإتقان · الليزر","12 فكرة · 7 محاكيات · 60 درجة","✦");
+ b.onclick=()=>location.assign("./laser-v3.html");box.append(b);found++;
+ }else if(ch==="1"){
   if(canThirdGrade()){
    found+=collect(box,"ورش الفصل الأول",[
     ["openLecture3Workshop",null,null,"⚡"],
