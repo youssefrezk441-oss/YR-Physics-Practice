@@ -16,7 +16,8 @@ window.__recoveryCalls=[];
 export async function identity(action,body={}){
  if(action==="admin_list")return {requests:[],groups:[],invites:[],level:window.__testAdminLevel||"edit",recovery_requests:[
   {public_ref:"11111111-1111-4111-8111-111111111111",status:"pending",account_matched:true,student_name:"طالبة تجريبية",student_code:"TEST-3-001",group_code:"N3-A",created_at:"2026-10-30T12:00:00Z"},
-  {public_ref:"22222222-2222-4222-8222-222222222222",status:"pending",account_matched:false,created_at:"2026-10-30T12:00:00Z"}
+  {public_ref:"22222222-2222-4222-8222-222222222222",status:"pending",account_matched:false,created_at:"2026-10-30T12:00:00Z"},
+  {public_ref:"33333333-3333-4333-8333-333333333333",status:"cancelled",account_matched:true,decision_reason:"auto_archive_duplicate",created_at:"2026-10-30T11:00:00Z"}
  ]};
  if(action==="admin_recovery_decide"){
   window.__recoveryCalls.push(body);
@@ -76,8 +77,14 @@ test("recovery approval is blocked until an administrator records real identity 
   await page.locator("#dismissRecoveryToken").click();
   assert.equal(await page.locator("#recoveryTokenValue").inputValue(),"");
   assert.equal(await page.locator("#recoveryTokenReceipt").isVisible(),false);
-  await page.locator('[data-recovery="22222222-2222-4222-8222-222222222222"]').click();
-  assert.equal(await page.locator('#recoveryChoice option[value="approved"]').isDisabled(),true);
+  assert.equal(await page.locator('[data-recovery="22222222-2222-4222-8222-222222222222"]').count(),0);
+  assert.equal(await page.locator("#recoveryRows tr").count(),1);
+  assert.equal(await page.locator("#recoveryArchiveCount").innerText(),"2");
+  assert.equal(await page.locator("#recoveryArchive").getAttribute("open"),null);
+  await page.locator("#recoveryArchive summary").click();
+  assert.match(await page.locator("#recoveryArchiveRows").innerText(),/غير مطابق/);
+  assert.match(await page.locator("#recoveryArchiveRows").innerText(),/مؤرشف — مكرر/);
+  assert.equal(await page.locator("#recoveryArchiveRows button").count(),0);
   assert.equal(await page.locator("#recoveryTokenValue").inputValue(),"");
  });
 });
