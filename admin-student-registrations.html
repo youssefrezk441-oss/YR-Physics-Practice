@@ -89,6 +89,15 @@
           <thead><tr><th>رقم الطلب</th><th>الطالب والمجموعة</th><th>مطابقة الحساب</th><th>الحالة</th><th>وقت الطلب</th><th>الإجراء</th></tr></thead>
           <tbody id="recoveryRows"></tbody>
         </table>
+        <p id="recoveryPendingCount" class="accountMuted" role="status"></p>
+        <details id="recoveryArchive" style="margin-top:18px">
+          <summary style="cursor:pointer;font-weight:700">سجل الاستعادة والأرشيف (<span id="recoveryArchiveCount">0</span>)</summary>
+          <p class="accountMuted">للمراجعة فقط؛ الطلبات المؤرشفة لا تستدعي إجراءً. يعرض السجل أحدث الطلبات المتاحة.</p>
+          <table>
+            <thead><tr><th>رقم الطلب</th><th>الطالب والمجموعة</th><th>مطابقة الحساب</th><th>الحالة</th><th>وقت الطلب</th><th>الإجراء</th></tr></thead>
+            <tbody id="recoveryArchiveRows"></tbody>
+          </table>
+        </details>
       </section>
       <section id="decision" class="accountCard hidden">
         <h2>قرار مراجعة الحساب</h2>
@@ -223,13 +232,16 @@
           renderInviteControls(d);
           recoveryRequests = d.recovery_requests || [];
           const canDecide = d.level === "edit";
-          $("recoveryRows").innerHTML = recoveryRequests.map((r) => {
+          const actionable = recoveryRequests.filter(r => r.status === "pending" && r.account_matched);
+          const archived = recoveryRequests.filter(r => !(r.status === "pending" && r.account_matched));
+          const renderRecovery = (r, allowDecision) => {
             const matched = !!r.account_matched;
             const subject = matched && r.student_name
               ? `<strong>${esc(r.student_name)}</strong><br><small>${esc(r.student_code || "—")} · ${esc(r.group_code || "بدون مجموعة")}</small>`
               : "لا توجد بيانات طالب مرتبطة مؤكدة";
-            const status = {pending:"قيد الانتظار",approved:"موافق عليه",rejected:"مرفوض",completed:"اكتملت الاستعادة"}[r.status] || r.status;
-            const action = r.status === "pending" && canDecide
+            const archiveReason = {auto_archive_unmatched:"مؤرشف — غير مطابق",auto_archive_duplicate:"مؤرشف — مكرر",auto_archive_expired:"مؤرشف — انتهت المهلة"}[r.decision_reason];
+            const status = archiveReason || {pending:"قيد الانتظار",approved:"موافق عليه",rejected:"مرفوض",completed:"اكتملت الاستعادة",cancelled:"مؤرشف / ملغى"}[r.status] || r.status;
+            const action = allowDecision && r.status === "pending" && canDecide
               ? `<button type="button" data-recovery="${esc(r.public_ref)}">مراجعة</button>` : "—";
             return `<tr>
               <td dir="ltr" title="${esc(r.public_ref)}">#${esc(r.public_ref.slice(0,8))}</td>
@@ -237,7 +249,11 @@
               <td>${esc(status)}</td><td>${esc(new Date(r.created_at).toLocaleString("ar-EG"))}</td>
               <td>${action}</td>
             </tr>`;
-          }).join("") || '<tr><td colspan="6">لا توجد طلبات استعادة.</td></tr>';
+          };
+          $("recoveryRows").innerHTML = actionable.map(r => renderRecovery(r, true)).join("") || '<tr><td colspan="6">لا توجد طلبات استعادة تحتاج إلى مراجعة.</td></tr>';
+          $("recoveryArchiveRows").innerHTML = archived.map(r => renderRecovery(r, false)).join("") || '<tr><td colspan="6">لا توجد طلبات في الأرشيف.</td></tr>';
+          $("recoveryPendingCount").textContent = `الطلبات التي تحتاج إلى مراجعة: ${actionable.length}`;
+          $("recoveryArchiveCount").textContent = String(archived.length);
           document.querySelectorAll("[data-recovery]").forEach((button) => {
             button.onclick = () => {
               const row = recoveryRequests.find((r) => r.public_ref === button.dataset.recovery);
