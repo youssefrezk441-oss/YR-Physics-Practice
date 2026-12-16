@@ -1,1 +1,53 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>استعادة حساب الطالب</title><link rel="stylesheet" href="student-account.css"></head><body><main class="accountPage"><a href="student.html">← العودة للدخول</a><h1>استعادة الحساب</h1><p class="accountMuted">أرسل طلبًا للإدارة. لن نكشف وجود الحساب، ولا تكفي معرفة الرقم القومي أو الميلاد للاستعادة.</p><form id="form" class="accountCard accountGrid"><div class="accountField full"><label>كود الطالب أو رقم الموبايل</label><input name="identifier" required></div><div class="accountField full"><label>رقم للتواصل</label><input name="contact_phone" inputmode="tel"></div><div id="message" class="hidden full"></div><button class="accountBtn">إرسال طلب الاستعادة</button></form><section id="receipt" class="accountCard hidden"><p>رقم الطلب: <b id="reference"></b></p><textarea id="statusToken" readonly></textarea></section><section class="accountCard"><h2>لديّ رمز إعادة التعيين</h2><form id="resetForm" class="accountGrid"><div class="accountField full"><label>الرمز</label><textarea name="reset_token" required></textarea></div><div class="accountField"><label>كلمة المرور الجديدة</label><input name="password" type="password" required></div><div class="accountField"><label>تأكيدها</label><input name="confirm" type="password" required></div><button class="accountBtn">تعيين كلمة المرور</button></form></section></main><script type="module">import{identity,$,message}from'./student-identity-api.js';$('form').onsubmit=async e=>{e.preventDefault();try{const d=await identity('request_recovery',Object.fromEntries(new FormData(e.target)));message(d.message,true);$('reference').textContent=d.reference;$('statusToken').value=d.status_token;$('receipt').classList.remove('hidden')}catch(x){message(x.message)}};$('resetForm').onsubmit=async e=>{e.preventDefault();const b=Object.fromEntries(new FormData(e.target));try{if(b.password!==b.confirm)throw Error('كلمتا المرور غير متطابقتين.');const d=await identity('reset_password',b);message(d.message,true)}catch(x){message(x.message)}};</script></body></html>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>استعادة حساب الطالب</title><link rel="stylesheet" href="student-account.css"></head><body><main class="accountPage"><a href="student.html">← العودة للدخول</a><h1>استعادة الحساب</h1><p class="accountMuted">أرسل طلبًا للإدارة. لن نكشف وجود الحساب، ولا تكفي معرفة الرقم القومي أو الميلاد للاستعادة.</p><form id="form" class="accountCard accountGrid"><div class="accountField full"><label>كود الطالب أو رقم الموبايل</label><input name="identifier" required></div><div class="accountField full"><label>رقم للتواصل</label><input name="contact_phone" inputmode="tel"></div><div id="message" class="hidden full"></div><div id="recoveryCaptchaWrap" class="hidden full"><div id="recoveryCaptchaWidget"></div><p id="recoveryCaptchaStatus" class="accountMuted" role="status"></p></div><button id="recoverySubmit" class="accountBtn" disabled>إرسال طلب الاستعادة</button></form><section id="receipt" class="accountCard hidden"><p>رقم الطلب: <b id="reference"></b></p><textarea id="statusToken" readonly></textarea></section><section class="accountCard"><h2>لديّ رمز إعادة التعيين</h2><form id="resetForm" class="accountGrid"><div class="accountField full"><label>الرمز</label><textarea name="reset_token" required></textarea></div><div class="accountField"><label>كلمة المرور الجديدة</label><input name="password" type="password" required></div><div class="accountField"><label>تأكيدها</label><input name="confirm" type="password" required></div><button class="accountBtn">تعيين كلمة المرور</button></form></section></main><script type="module">
+import {identity,$,message} from './student-identity-api.js';
+let ready=false, busy=false, captchaRequired=false, captchaToken="", widgetId=null;
+const submit=$('recoverySubmit');
+function syncSubmit(){submit.disabled=!ready||busy||(captchaRequired&&!captchaToken);}
+function updateCaptcha(text){$('recoveryCaptchaStatus').textContent=text;syncSubmit();}
+async function initializeRecovery(){
+ try {
+   const config=await identity('config');
+   captchaRequired=config.recovery_captcha_required===true;
+   if(captchaRequired){
+     $('recoveryCaptchaWrap').classList.remove('hidden');
+     if(!config.recovery_captcha_sitekey)throw Error('التحقق الأمني غير متاح حاليًا.');
+     if(!window.turnstile)await new Promise((resolve,reject)=>{
+       const script=document.createElement('script');
+       script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+       script.onload=resolve;script.onerror=()=>reject(Error('تعذر تحميل التحقق الأمني. أعد تحميل الصفحة.'));
+       document.head.appendChild(script);
+     });
+     widgetId=window.turnstile.render('#recoveryCaptchaWidget',{
+       sitekey:config.recovery_captcha_sitekey,action:'student_recovery',language:'ar',
+       callback:token=>{captchaToken=token;updateCaptcha('تم التحقق الأمني.');},
+       'expired-callback':()=>{captchaToken='';updateCaptcha('انتهت صلاحية التحقق. أعد المحاولة.');},
+       'error-callback':()=>{captchaToken='';updateCaptcha('تعذر التحقق. أعد المحاولة.');}
+     });
+     updateCaptcha('أكمل التحقق الأمني قبل الإرسال.');
+   }
+   ready=true;
+ }catch(error){message(error.message||'تعذر تهيئة الاستعادة. أعد تحميل الصفحة.');}
+ finally{syncSubmit();}
+}
+$('form').onsubmit=async e=>{
+ e.preventDefault();if(!ready||busy||(captchaRequired&&!captchaToken))return;
+ busy=true;syncSubmit();
+ try{
+   const payload=Object.fromEntries(new FormData(e.target));
+   if(captchaRequired)payload.captcha_token=captchaToken;
+   const d=await identity('request_recovery',payload);
+   message(d.message,true);$('reference').textContent=d.reference;$('statusToken').value=d.status_token;
+   $('receipt').classList.remove('hidden');
+ }catch(x){message(x.message)}
+ finally{
+   busy=false;
+   if(captchaRequired){captchaToken='';if(widgetId!==null)window.turnstile.reset(widgetId);updateCaptcha('أعد التحقق الأمني للمحاولة التالية.');}
+   syncSubmit();
+ }
+};
+$('resetForm').onsubmit=async e=>{
+ e.preventDefault();const b=Object.fromEntries(new FormData(e.target));
+ try{if(b.password!==b.confirm)throw Error('كلمتا المرور غير متطابقتين.');const d=await identity('reset_password',b);message(d.message,true)}catch(x){message(x.message)}
+};
+initializeRecovery();
+</script></body></html>

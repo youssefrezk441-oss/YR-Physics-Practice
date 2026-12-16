@@ -188,7 +188,7 @@ function publicCaptchaReady() {
     !["1x00000000000000000000AA", "2x00000000000000000000AB", "3x00000000000000000000FF"].includes(CAPTCHA_SITEKEY) &&
     !["1x0000000000000000000000000000000AA", "2x0000000000000000000000000000000AA", "3x0000000000000000000000000000000AA"].includes(CAPTCHA_SECRET);
 }
-async function verifyCaptcha(token: string, ip: string) {
+async function verifyCaptcha(token: string, ip: string, expectedAction: "student_registration" | "student_recovery" = "student_registration") {
   if (!publicCaptchaReady() || !token) return false;
   const form = new URLSearchParams({ secret: CAPTCHA_SECRET, response: token });
   if (ip !== "unknown") form.set("remoteip", ip);
@@ -200,7 +200,9 @@ async function verifyCaptcha(token: string, ip: string) {
   return response.ok && result?.success === true &&
     (IS_PRODUCTION
       ? result?.hostname === "youssefrezk441-oss.github.io" &&
-        result?.action === "student_registration"
+        (expectedAction === "student_recovery"
+          ? result?.action === "student_recovery"
+          : result?.action === "student_registration")
       : true);
 }
 const publicRequest = (r: any) => ({
@@ -262,6 +264,8 @@ Deno.serve(async (req) => {
         registration_invite_required:
           cfg.registration_rollout_scope === "limited",
         captcha_required: cfg.registration_rollout_scope === "all",
+        recovery_captcha_required: publicCaptchaReady(),
+        recovery_captcha_sitekey: publicCaptchaReady() ? CAPTCHA_SITEKEY : null,
         phone_login_enabled: cfg.phone_login_enabled && cfg.sms_provider_ready,
         profile_update_enabled: cfg.profile_update_enabled,
         profile_enforcement_enabled: cfg.profile_enforcement_enabled,
@@ -622,6 +626,9 @@ Deno.serve(async (req) => {
         5,
         60,
       );
+      if (publicCaptchaReady() && !await verifyCaptcha(txt(body.captcha_token, 2048), clientIp(req), "student_recovery")) {
+        throw new IdentityInputError("captcha_required", "تعذر التحقق من اختبار الحماية. أعد المحاولة.");
+      }
       const identifier = txt(body.identifier, 160),
         phone = isPhoneIdentifier(identifier),
         normalized = phone
