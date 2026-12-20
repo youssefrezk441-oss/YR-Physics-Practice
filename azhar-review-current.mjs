@@ -12,15 +12,68 @@ function report(){const r=state?.[kind+'_report'];const box=$('report');box.repl
 function accept(s){if(!s||s.version!==version||!Number.isInteger(s.revision))throw Error('نسخة المحتوى غير متوافقة');state=s;clockOffset=Date.parse(s.server_now)-Date.now();if(kind&&locked())send('lock');report();controls()}
 async function rpc(action,answers){const payload={version,revision:state?.revision??0};if(answers!==undefined)payload.answers=answers;const {data,error}=await sb.rpc(prefix+'_api',{p_action:action,p_payload:payload});if(error||!data)throw Error(error?.message||'تعذر الاتصال بالخادم');accept(data);return data}
 function send(type,extra={}){if(frame.contentWindow&&token)frame.contentWindow.postMessage({app,kind,token,type,...extra},'*')}
-async function download(section){
+// Keep only verified markup in this page. Answers always come from state.
+const markup=new Map();
+async function readSection(section){
  const {data,error}=await sb.rpc(prefix+'_read',{p_section:section});
  if(error||!data)throw Error('تعذر تحميل المحتوى');
+ return data;
+}
+async function download(section,preloaded){
+ const sha=state[section+'_sha'];
+ if(sha && markup.get(section)?.sha===sha)return markup.get(section).html;
+ const data=preloaded||await readSection(section);
  const buf=new TextEncoder().encode(data);
  const actual=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(x=>x.toString(16).padStart(2,'0')).join('');
  if(actual!==state[section+'_sha'])throw Error('بصمة المحتوى غير مطابقة');
- return data
+ // srcdoc resolves fragment links against the host page. Use local controls instead.
+ const html=data.replace('</body>',`<style>
+ nav button[data-jump]{font:inherit;color:#115452;background:#eef4f5;border:1px solid #b8d1cf;border-radius:6px;padding:5px 10px;cursor:pointer}
+ .book nav button[data-jump]{background:white;border-color:#decba5}
+ article[data-selected]{outline:3px solid #ad7625}
+ article,.book{scroll-margin-top:74px}
+ </style><script>
+ (()=>{
+ const book=document.querySelector('details.book');
+ let selected;
+ function go(target){
+   if(selected)selected.removeAttribute('data-selected');
+   selected=target;
+   target.setAttribute('data-selected','');
+   target.tabIndex=-1;
+   target.focus({preventScroll:true});
+   target.scrollIntoView({block:'start'});
+ }
+ for(const link of document.querySelectorAll('a[href^="#"]')){
+   const id=link.getAttribute('href').slice(1);
+   const target=document.getElementById(id);
+   const button=document.createElement('button');
+   button.type='button';button.dataset.jump=id;button.textContent=link.textContent;
+   button.disabled=!target;
+   button.onclick=()=>go(target);
+   link.replaceWith(button);
+ }
+ if(book){
+   const back=document.createElement('button');
+   back.type='button';back.textContent='فهرس الكتاب';
+   back.style.cssText='margin-inline-start:10px;color:#153d42;background:#ffedbb;border:0;padding:5px 10px;border-radius:6px;font:inherit;cursor:pointer';
+   back.onclick=()=>{book.open=true;go(book)};
+   const progress=document.getElementById('progress');
+   if(progress){
+     const bar=document.createElement('div');
+     bar.style.cssText='display:flex;align-items:center;justify-content:center;background:#165b60;position:sticky;top:0;z-index:5;font-size:14px;padding:4px';
+     progress.before(bar);progress.style.position='static';bar.append(progress,back);
+   }
+ }
+ })();
+ </script></body>`);
+ markup.set(section,{sha,html});
+ return html
 }
-async function show(section){frame.hidden=true;ready=false;pending=null;dirty=false;clearTimeout(debounce);const html=await download(section);kind=section;epoch++;token=crypto.randomUUID();frame.hidden=false;frame.onload=()=>send('init',{answers:state[section+'_answers']||{},locked:locked()});frame.srcdoc=html;report();controls();message('جارٍ فتح المحتوى...')}
+async function show(section,preloaded){
+ const html=await download(section,preloaded);
+ if(dirty)throw Error('احفظ التعديلات أولًا');
+ frame.hidden=true;ready=false;pending=null;clearTimeout(debounce);kind=section;epoch++;token=crypto.randomUUID();frame.hidden=false;frame.onload=()=>send('init',{answers:state[section+'_answers']||{},locked:locked()});frame.srcdoc=html;report();controls();message('جارٍ فتح المحتوى...')}
 // Read the frame directly before saving; a postMessage change may still be queued.
 function collectSnapshot(){return new Promise((resolve,reject)=>{const request=crypto.randomUUID();const timeout=setTimeout(()=>{snapshotRequest=null;reject(Error('لم تصل نسخة الإجابات من صفحة الأسئلة'))},3500);snapshotRequest={request,resolve:a=>{clearTimeout(timeout);snapshotRequest=null;resolve(a)}};send('collect',{request})})}
 function validMessage(e){return e.source===frame.contentWindow&&e.origin==='null'&&e.data?.app===app&&e.data.token===token&&e.data.kind===kind}
@@ -46,5 +99,11 @@ $('save').onclick=()=>run(()=>flush(false));$('submit').onclick=()=>run(async()=
 $('refresh').onclick=()=>run(async()=>{if(dirty&&!confirm('استعادة الخادم ستستبدل التغييرات غير المحفوظة. متابعة؟'))return;await rpc('state');await show(kind||'training')});
 setInterval(()=>{if(kind!=='exam'||!state?.exam_deadline)return;const left=Math.max(0,Math.ceil((Date.parse(state.exam_deadline)-(Date.now()+clockOffset))/1000));$('timer').textContent=state.exam_submitted_at?'تم التسليم':`الوقت المتبقي: ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;if(!left&&!state.exam_submitted_at&&!busy&&!expiredRequested){expiredRequested=true;send('lock');void run(async()=>{try{await rpc('state');message('انتهى الوقت. اعتُمد آخر حفظ على الخادم.')}finally{expiredRequested=false}})}},1000);
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
-void run(async()=>{const {data,error}=await sb.auth.getSession();if(error||!data?.session)throw Error('سجّل الدخول من بوابة الطالب أولًا');await rpc('state');await show(state.exam_started_at&&!state.exam_submitted_at?'exam':'training')});
-
+// The router has already checked the session and selected this attempt.
+void run(async()=>{
+ message('جارٍ تحميل الأسئلة وإجاباتك المحفوظة…');
+ const training=readSection('training').catch(()=>null);
+ await rpc('state');
+ if(state.exam_started_at&&!state.exam_submitted_at)await show('exam');
+ else await show('training',await training);
+});
