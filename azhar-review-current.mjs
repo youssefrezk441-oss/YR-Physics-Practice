@@ -29,7 +29,7 @@ async function flush(submit){if(!kind||!ready||locked())return;clearTimeout(debo
  // Temporarily prevent input while collecting and submitting; permanent lock only after server confirms.
  if(submit)frame.inert=true;
  try{
-  const snapshot=structuredClone(await collectSnapshot());if(submit&&Object.keys(snapshot).length<(kind==='training'?{"1":41,"2":21,"3":26,"4":47,"5":65,"6":46}[chapter]:15)&&!confirm('توجد أسئلة بلا إجابة. هل تريد التسليم رغم ذلك؟'))return;pending=snapshot;dirty=true;
+  const snapshot=structuredClone(await collectSnapshot());if(submit&&Object.keys(snapshot).length<(kind==='training'?{"1":58,"2":36,"3":35,"4":59,"5":83,"6":64}[chapter]:15)&&!confirm('توجد أسئلة بلا إجابة. هل تريد التسليم رغم ذلك؟'))return;pending=snapshot;dirty=true;
   try{await rpc(kind+(submit?'_submit':'_save'),snapshot)}catch(err){
    // A response can be lost after the server committed. Reconcile only if the server confirms closure.
    if(submit){try{await rpc('state')}catch{throw err}if(!locked())throw err;}else throw err;
