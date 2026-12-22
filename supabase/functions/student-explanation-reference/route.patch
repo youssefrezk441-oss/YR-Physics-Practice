@@ -1,0 +1,5 @@
+--- a/index.ts
++++ b/index.ts
+@@ -18,1 +18,2 @@
+ Deno.serve(async req=>{
++  if(new URL(req.url).pathname.endsWith('/ch03'))return (await import('./ch03.mjs')).chapter(req);

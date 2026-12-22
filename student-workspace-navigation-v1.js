@@ -227,6 +227,11 @@ function refreshLearning(){
  const second=canSecondGrade(),third=canThirdGrade();
  const tabs=$("yrLearnView")?.querySelector(".yrChapterTabs");
  if(tabs){
+ let induction=tabs.querySelector('[data-yr-chapter="g3-03"][data-induction]');
+ if(third&&!second&&!induction){
+ induction=document.createElement("button");induction.type="button";induction.dataset.induction="true";induction.dataset.yrChapter="g3-03";induction.dataset.yrPanel="learning";induction.setAttribute("role","tab");induction.textContent="الفصل الثالث";tabs.insertBefore(induction,tabs.querySelector('[data-yr-chapter="7"]'));
+ }
+ if(!third||second){induction?.remove();if(induction&&chapters.learning==="g3-03")chapters.learning="1"}
  let laser=tabs.querySelector('[data-yr-chapter="7"]');
  if(third&&!second&&!laser){laser=document.createElement("button");laser.type="button";laser.setAttribute("role","tab");laser.dataset.yrChapter="7";laser.dataset.yrPanel="learning";laser.textContent="الفصل السابع";tabs.append(laser)}
  if(!third||second){laser?.remove();if(chapters.learning==="7")chapters.learning="1"}
@@ -250,7 +255,11 @@ function refreshLearning(){
   return;
  }
  if(!second){
- if(ch==="7"){
+ if(ch==="g3-03"){
+ const b=document.createElement("button");b.type="button";
+ fillEntry(b,"الحث الكهرومغناطيسي","الملازم والورش والمعمل والواجبات وامتحانات الحصص","▤");
+ b.onclick=()=>location.assign("./ch03.html");box.append(b);displayChapterTabs("learning");return;
+ }else if(ch==="7"){
  const b=document.createElement("button");b.type="button";
  fillEntry(b,"ورشة رحلة الإتقان · الليزر","12 فكرة · 7 محاكيات · 60 درجة","✦");
  b.onclick=()=>location.assign("./laser-v3.html");box.append(b);found++;
