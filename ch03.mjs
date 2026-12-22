@@ -8,7 +8,7 @@ async function run(fn){if(busy)return;busy=true;msg.textContent='جارٍ الت
 try{await fn();if(msg.textContent==='جارٍ التنفيذ…')msg.textContent=''}catch{msg.textContent='تعذّر إتمام الطلب. راجع الاتصال وصلاحية الدخول، ثم أعد فتح النشاط للتحقق من آخر حفظ.'}
 finally{busy=false;main.inert=bar.inert=false}}
 function btn(p,t,f,alt=false){const n=el(p,'button',t);n.className=alt?'alt':'';n.onclick=()=>run(f);return n}
-async function api(action,id,extra={}){const {data,error}=await sb.functions.invoke('yr-ch03',{body:{action,id,...extra}});if(error)throw error;return action==='page'?new Blob([data],{type:'image/jpeg'}):data.data}
+async function api(action,id,extra={}){const {data,error}=await sb.functions.invoke('student-explanation-reference/ch03',{body:{action,id,...extra}});if(error)throw error;return action==='page'?new Blob([data],{type:'image/jpeg'}):data.data}
 function reset(back=home){main.replaceChildren();bar.replaceChildren();main.className='';document.body.className='';window.scrollTo(0,0);if(back)btn(bar,'أقسام الفصل',async()=>{if(dirty)await save();await back()},true)}
 async function home(){
  const list=await api('list');items=list;reset(null);main.className='grid';

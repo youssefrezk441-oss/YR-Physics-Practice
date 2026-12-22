@@ -15,7 +15,7 @@ export function mark(bytes,code){
  }}
  return jpeg.encode(img,87).data;
 }
-Deno.serve(async req=>{
+export async function chapter(req){
  const origin=req.headers.get('Origin');
  if(!origin||origin!==(get('YR_PORTAL_ORIGIN')||'https://youssefrezk441-oss.github.io'))return new Response(null,{status:403});
  const h={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'authorization, apikey, x-client-info, content-type','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'private,no-store','Vary':'Origin','Content-Type':'application/json'};
@@ -40,4 +40,4 @@ Deno.serve(async req=>{
  const code=String(new DataView(digest).getUint32(0)).padStart(10,'0');
  return new Response(mark(bytes,code),{headers:{...h,'Content-Type':'application/octet-stream','Content-Disposition':'inline'}});
  }catch{return err(400)}
-});
+}
