@@ -14,9 +14,17 @@ async function home(){
  const list=await api('list');items=list;reset(null);main.className='grid';
  for(const [key,title] of Object.entries(areas)){
  const box=el(main,'article');el(box,'h2',title);
+ if(key==='lab'){
+   el(box,'h3','المحاضرة الأولى');
+   for(const [name,file] of [['معمل فاراداي','faraday'],['معمل اللمبة والملف','emf']]){
+     const a=el(box,'a',name+' ↗');
+     a.href='./ch03-l01-'+file+'.html';a.target='_blank';a.rel='noopener';
+     a.style.cssText='display:block;padding:14px;margin:8px 0;border-radius:12px;background:#006d6e;color:white;font-weight:bold;text-align:center';
+   }
+ }
  const rows=items.filter(i=>i.area===key);
  for(const i of rows)btn(box,i.title+(i.done?' · تم التسليم':i.saved?' · استكمال':''),()=>key==='notes'?page(i,1):activity(i));
- if(!rows.length)el(box,'p','لا يوجد محتوى متاح حاليًا.');
+ if(!rows.length&&key!=='lab')el(box,'p','لا يوجد محتوى متاح حاليًا.');
  if(key==='training')btn(box,'من الخطأ للإتقان',errors,true);
  }}
 async function page(i,n){
