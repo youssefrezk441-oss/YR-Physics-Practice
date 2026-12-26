@@ -1,0 +1,105 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>معمل اللمبة والملف | مستر يوسف رزق</title>
+<meta name="claude:search" content="معمل تفاعلي لملف متصل ببطارية ولمبة. يحرّك الطالب مغناطيسًا أمام الملف ويتوقّع ما يحدث للتيار وإضاءة اللمبة حسب قيمة القوة الدافعة المستحثة.">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#f1f6f8;--card:#fff;--ink:#153450;--line:#cfdee5;--on:#096b64;--soft:#e5f5f3}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1c26;--card:#172a37;--ink:#e6f0f4;--line:#3d5868;--on:#4fd1bd;--soft:#183b3d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1c26;--card:#172a37;--ink:#e6f0f4;--line:#3d5868;--on:#4fd1bd;--soft:#183b3d}
+*{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Tahoma,Arial,sans-serif}main{max-width:900px;margin:auto;padding:14px}h1{font-size:25px;margin:0 0 8px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}svg{display:block;width:100%;direction:ltr}svg text{font:bold 24px Arial;text-anchor:middle;fill:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;padding:8px 14px;align-items:center}button{flex:1;font:bold 15px Tahoma;padding:9px 6px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);cursor:pointer}button.on{background:var(--on);border-color:var(--on);color:var(--card)}:focus-visible{outline:3px solid #d3572e}
+aside{display:flex;background:var(--soft);text-align:center;padding:8px}aside div{flex:1;font-weight:bold}small{display:block}#why{text-align:center;font-weight:bold;min-height:58px;padding:8px}
+#mission{padding:10px 14px;font-weight:bold;background:var(--soft)}[hidden]{display:none!important}button:disabled{opacity:.45;cursor:default}
+@media(max-width:600px){main{padding:8px}h1{font-size:19px}svg text{font-size:34px}aside{font-size:13px}button{font-size:13px}}
+#log{margin-top:12px;padding:10px}h2{font-size:18px;margin:0 0 6px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:center;font-size:12px}th,td{padding:6px 2px;border-bottom:1px solid var(--line)}th{background:var(--soft)}tr.ref{color:#777;font-style:italic}.pw{display:block;height:6px;background:#e5a900;border-radius:3px;margin:auto}
+</style></head><body><main><h1>المغناطيس قدّام الملف: اللمبة يحصلها إيه؟</h1>
+<section>
+<div id="mission" role="status"></div>
+<svg viewBox="0 0 820 340" role="img" aria-label="ملف متصل ببطارية ولمبة ومغناطيس يتحرك على محوره">
+<defs><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#b5c8d4"/><stop offset=".4" stop-color="#fafcfe"/><stop offset="1" stop-color="#94b0c4"/></linearGradient></defs>
+<path d="M75 180V285H315V180" fill="none" stroke="var(--ink)" stroke-width="5"/><path id="loop" fill="none"/>
+<path d="M75 90H315A20 45 0 0 1 315 180H75A20 45 0 0 1 75 90" fill="url(#metal)" stroke="#163b54" stroke-width="3"/>
+<g id="wire" fill="none" stroke="#00756e" stroke-width="6"></g>
+<text id="face" x="300" y="65" style="font-size:36px"></text>
+<circle id="glow" cx="140" cy="285" fill="#ffc62b"/><circle cx="140" cy="285" r="25" fill="none" stroke="var(--ink)" stroke-width="4"/><path d="M123 268l34 34m0-34l-34 34" stroke="var(--ink)" stroke-width="3"/>
+<rect x="230" y="265" width="34" height="40" fill="var(--card)"/><path d="M260 260v50" stroke="#d3572e" stroke-width="5"/><path d="M233 272v26" stroke="#246996" stroke-width="9"/><text x="282" y="272">+</text><text x="247" y="336">VB</text>
+<g id="dots" fill="#d3572e"></g>
+<circle cx="140" cy="285" r="38" fill="none" stroke="#c28a00" stroke-width="3" stroke-dasharray="6 6"/>
+<g id="mag"><rect id="near" width="100" height="70" y="100"/><rect id="far" x="100" width="100" height="70" y="100"/><text id="np" x="50" y="146" style="fill:#fff;font-size:34px">N</text><text id="fp" x="150" y="146" style="fill:#fff;font-size:34px">S</text><text id="arr" x="100" y="80" style="font-size:40px;fill:#d3572e"></text></g>
+</svg>
+<aside><div><small>ق.د.ك المستحثة</small><bdi id="e"></bdi></div><div><small>التيار</small><bdi id="i"></bdi></div><div><small>قدرة اللمبة</small><bdi id="p"></bdi></div></aside>
+<div id="why" role="status"></div>
+<div class="row" id="ks"><b>قوة الحركة: المستحثة =</b></div>
+<div class="row" id="gs"><b>توقّعك للإضاءة:</b><button>تطفي</button><button>تقل</button><button>زي ما هي</button><button>تزيد</button></div>
+<div class="row" id="play"><button id="start">اختار توقّعك الأول</button><button id="next" hidden>المهمة اللي بعدها</button></div>
+<div class="row" id="free"><button id="go">قرّب</button><button id="back">أبعد</button><button id="stop">ثبّت</button><button id="freeze">وقّف الصورة</button><button id="flip">اقلب القطب</button><button id="reset">من الأول</button></div>
+</section>
+<section id="log"><h2>سجل تجاربك</h2><div class="scroll"><table><thead><tr><th>#</th><th>الحركة</th><th>emf</th><th>التيار</th><th>القدرة</th><th>توقّعك</th></tr></thead><tbody id="rows"></tbody></table></div><small>قارن كل صف بصف البطارية وحدها.</small></section>
+<p><small>الدايرة المتقطعة حوالين اللمبة هي مستوى الإضاءة الأصلية. الحركة معروضة ببطء للمتابعة. نفترض مقاومة اللمبة ثابتة ونهمل المقاومة الداخلية والحث الذاتي. I₁ و P₁ قيم البطارية وحدها.</small></p></main>
+<script>
+const $=i=>document.getElementById(i),loop=$('loop'),names=['تطفي','تقل','زي ما هي','تزيد'];
+let frozen=false,k=1.5,d=0,x=570,north=true,guess=null,result='',pos=0,last=0;
+// مسار واحد: السلك الخارجي ثم اللفات (أمامي ظاهر، خلفي مختفي)
+let route='M75 285H315V180',front='';const hidden=[];
+const size=()=>{loop.setAttribute('d',route);return loop.getTotalLength()};
+for(let i=0;i<8;i++){const x0=315-i*30,f='C'+(x0+6)+' 150 '+(x0-4)+' 105 '+(x0-14)+' 90';
+ route+=f;front+='M'+x0+' 180'+f;const from=size();route+='Q'+(x0-30)+' 135 '+(x0-30)+' 180';hidden.push([from,size()])}
+route+='V285';const len=size();$('wire').innerHTML='<path d="'+front+'"/>';
+for(let i=0;i<34;i++)$('dots').innerHTML+='<path d="M8 0L-6-7V7Z"/>';
+const net=()=>d?1-d*(north?1:-1)*k:1,num=v=>+v.toFixed(2),g=[...$('gs').querySelectorAll('button')];
+function draw(){
+ const n=net(),m=Math.abs(n),p=m*m,face=d?((d>0)===north?'N':'S'):'';
+ if(!d)frozen=false;$('freeze').className=frozen?'on':'';$('freeze').textContent=frozen?'كمّل الحركة':'وقّف الصورة';
+ $('glow').setAttribute('r',p?25+13*m:0);$('glow').setAttribute('opacity',Math.min(.15+.25*m,.95));
+ $('mag').setAttribute('transform','translate('+x+' 0)');$('near').setAttribute('fill',north?'#ae403b':'#246996');$('far').setAttribute('fill',north?'#246996':'#ae403b');
+ $('np').textContent=north?'N':'S';$('fp').textContent=north?'S':'N';$('arr').textContent=d>0?'⇐':d<0?'⇒':'';$('face').textContent=face;
+ $('e').textContent=d?k+' VB':'0';$('i').textContent=num(m)+' I₁'+(n<0?' (معكوس)':'');$('p').textContent=num(p)+' P₁';
+ $('why').textContent=!d?'المغناطيس ساكن: البطارية وحدها، والإضاءة أصلية.':result+(1-n>0?'الملف عكس البطارية. ':'الملف مع البطارية. ')+(n<0?'الملف كسب، فالتيار انعكس.':n==0?'تعادلوا، فمفيش تيار.':n<1?'البطارية لسه كسبانة.':n==1?'':'الاتنين بيدفعوا في نفس الاتجاه.');
+ [['go',1],['back',-1]].forEach(([id,v])=>$(id).className=d===v?'on':'');
+ [...$('ks').querySelectorAll('button')].forEach(b=>b.className=+b.dataset.k===k?'on':'');g.forEach((b,i)=>b.className=guess===i?'on':'');
+}
+function run(v){
+ if((v>0&&x<=335)||(v<0&&x>=610))return;
+ d=v;const m=Math.abs(net()),a=m==0?0:m<1?1:m==1?2:3;
+ result=guess===null?'':(guess===a?'✓ توقّعك صح. ':'✗ الصح: '+names[a]+'. ');draw()}
+[.5,1,1.5,2,3].forEach(v=>{const b=document.createElement('button');b.dir='ltr';b.textContent=v+' VB';b.dataset.k=v;b.onclick=()=>{k=v;d=0;guess=null;draw()};$('ks').appendChild(b)});
+g.forEach((b,i)=>b.onclick=()=>{guess=i;d=0;draw()});
+$('go').onclick=()=>run(1);$('back').onclick=()=>run(-1);$('stop').onclick=()=>{d=0;draw()};
+$('freeze').onclick=()=>{if(d){frozen=!frozen;draw()}};
+$('flip').onclick=()=>{north=!north;d=0;guess=null;draw()};
+$('reset').onclick=()=>{k=1.5;d=0;x=570;north=true;guess=null;draw()};
+function frame(t){
+ const dt=Math.min(t-last,50)/1000;last=t;
+ if(d&&!frozen){x-=d*dt*(25+20*k);if(x<=335||x>=610){x=Math.max(335,Math.min(610,x));d=0;guess=null}draw()}
+ const n=net();if(!frozen)pos=(pos+n*dt*60+len)%len;
+ [...$('dots').children].forEach((c,i)=>{const s=(pos+i*len/34)%len,a=loop.getPointAtLength(s),b=loop.getPointAtLength((s+2)%len);
+  c.setAttribute('transform','translate('+a.x+' '+a.y+') rotate('+(Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI+(n<0?180:0))+')');c.setAttribute('opacity',n&&!hidden.some(([u,v])=>s>u&&s<v)?1:0)});
+ requestAnimationFrame(frame)}
+
+const M=[[.5,1],[1,1],[1.5,1],[2,1],[3,1],[1.5,-1]];
+let q=0,score=0,tried=false,done=false,free=false;
+const note=(k,v)=>{const n=1-v*k,m=Math.abs(n);return (v>0?'القطب بيقرّب، فالملف بيعاكس البطارية: ':'القطب بيبعد، فالملف بيساعد البطارية: ')+'المحصلة '+(v>0?'VB − ':'VB + ')+k+' VB، يعني التيار '+num(m)+' I₁'+(n<0?' في الاتجاه العكسي':'')+'، وقدرة اللمبة '+num(m*m)+' P₁.'};
+function ui(){
+ $('ks').hidden=$('free').hidden=!free;$('play').hidden=free;
+ if(free){$('mission').textContent='خلصت المهمات: '+score+' من '+M.length+' صح من أول مرة. دلوقتي جرّب بنفسك.';return}
+ const [mk,v]=M[q];
+ $('mission').textContent='مهمة '+(q+1)+' من '+M.length+': المغناطيس هي'+(v>0?'قرّب':'بعد')+' والمستحثة '+mk+' VB. الإضاءة أثناء الحركة هتبقى إيه بالنسبة للأصلية؟';
+ $('start').disabled=(!done&&guess===null)||!!d;$('start').textContent=done?'شوف الحركة تاني':guess===null?'اختار توقّعك الأول':'شغّل وشوف';$('next').hidden=!done||!!d;
+}
+function load(){const [mk,v]=M[q];k=mk;d=0;guess=null;tried=done=false;x=v>0?610:335;north=true;draw();ui()}
+g.forEach((b,i)=>b.onclick=()=>{if(d||done)return;guess=i;draw();ui()});
+$('start').onclick=()=>{const v=M[q][1];x=v>0?610:335;d=v;const m=Math.abs(net()),a=m==0?0:m<1?1:m==1?2:3;
+ if(!tried){tried=true;if(guess===a)score++;result=(guess===a?'✓ توقّعك صح. ':'✗ الصح: '+names[a]+'. ')}done=true;draw();ui()};
+$('next').onclick=()=>{if(q<M.length-1){q++;load()}else{free=true;d=0;guess=null;x=570;draw();ui()}};
+const base=draw;draw=function(){base();if(!free){if(done)$('why').textContent=result+note(...M[q]);else $('why').textContent='اختار توقّعك، وبعدين شغّل الحركة.';if(!d&&done)ui()}};
+$('reset').onclick=()=>{q=score=0;free=false;load()};
+const log=new Map();let pending=null;
+function table(){
+ const row=(n,move,e,i,dir,p,mark,c='')=>'<tr class="'+c+'"><td>'+n+'</td><td>'+move+'</td><td><bdi>'+e+'</bdi></td><td><bdi>'+i+'</bdi><br>'+dir+'</td><td><bdi>'+p+' P₁</bdi></td><td>'+mark+'</td></tr>';
+ $('rows').innerHTML=row('المرجع','البطارية وحدها','0','I₁','أصلي',1,'—','ref')+[...log.values()].map((t,j)=>{const n=1-t.v*(t.north?1:-1)*t.k,m=num(Math.abs(n));
+  return row(j+1,(t.v>0?'تقريب ':'إبعاد ')+(t.north?'N':'S'),t.k+' VB',m+' I₁',n<0?'معكوس':n>0?'أصلي':'لا يمر',num(n*n),t.mark)}).join('')}
+function note_start(){if(d)pending={k,v:d,north,mark:guess===null?'—':result[0]}}
+for(const id of ['start','go','back']){const f=$(id).onclick;$(id).onclick=()=>{f();note_start()}}
+const shown=draw;draw=function(){shown();if(pending&&!d){const key=[pending.k,pending.v,pending.north].join();if(!log.has(key)){log.set(key,pending);table()}pending=null}};
+const again=$('reset').onclick;$('reset').onclick=()=>{pending=null;log.clear();table();again()};
+table();load();requestAnimationFrame(frame);
+</script></body></html>
