@@ -1,0 +1,77 @@
+<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>معمل فاراداي | مستر يوسف رزق</title>
+<style>
+*{box-sizing:border-box}body{background:#f1f6f8;color:#153450;font:16px/1.7 Tahoma,Arial,sans-serif;margin:0}main{max-width:970px;margin:auto;padding:18px}
+header,aside,.line{display:flex;justify-content:space-between;align-items:center;gap:12px}header{font-size:14px;font-weight:bold;color:#016b64;border-top:4px solid #123655;padding:12px 0}
+h1{font-size:clamp(23px,3vw,32px);line-height:1.4;margin:8px 0}p{margin:4px 0 12px}
+section{background:white;border:1px solid #cfdee5;border-radius:16px;overflow:hidden;box-shadow:0 6px 22px #11334d08}svg{direction:ltr;display:block;width:100%;max-height:329px}svg text{font:bold 21px Arial;text-anchor:middle;fill:#153450}.controls{padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}button,select{font:inherit;cursor:pointer;border:1px solid #b5cbd7;background:white;color:#153450;padding:8px 10px;border-radius:8px;font-weight:bold}button:hover,select:hover{border-color:#006c64}label{display:flex;flex-direction:column;font-size:14px;font-weight:bold;gap:4px}select{width:100%}.btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;grid-column:1/-1}input{accent-color:#08766c;width:100%}button.active{background:#096b64;color:white}button.primary{background:#153450;color:white}
+aside{padding:10px;background:#e5f5f3;text-align:center}aside div{flex:1}aside div+div{border-right:1px solid #abd2cf}small{display:block;color:#446681;font-size:14px}strong{color:#00645e;font-size:18px}#why{padding:12px 18px;background:#fff5e9;color:#6f351d;min-height:53px}details{margin-top:15px;border-bottom:1px solid #b5cbd7;padding:5px 0 10px}summary{font-weight:bold;cursor:pointer}ol{padding-right:24px}#state{background:#f0f5f9;padding:5px 14px;border-radius:30px;color:#153450}.sub{margin-top:12px}#status{padding:10px 16px 0}#status b{color:#00645e}
+@media(max-width:600px){body{font-size:14px}main{padding:10px}.controls{gap:8px;padding:10px;grid-template-columns:1fr 1fr}button,select{font-size:13px;padding:8px 4px}.btns{grid-template-columns:1fr 1fr}strong{font-size:14px}small,header{font-size:12px}aside{gap:2px;padding:8px 0}aside div{min-height:50px;padding:2px}#why{padding:10px}#status{font-size:12px}svg{margin:5px auto}h1{margin:3px 0}}
+</style>
+<main><header><span>فيزياء الثالث الثانوي　 /　 المحاضرة 1</span><span>مستر يوسف رزق</span></header>
+<h1>متى ينحرف مؤشر الجلفانومتر؟</h1><p>توقّع اتجاه التيار من جهة المغناطيس. اضغط «تقريب»، ثم أوقف الحركة قبل أن يصل المغناطيس إلى الملف.</p>
+<section>
+<div class="line" id="status"><b id="state">سكون</b><span id="cc">الدائرة مغلقة</span><span id="pole">القطب المواجه شمالي</span></div>
+<svg viewBox="0 0 820 320" role="img" aria-label="ملف متصل بجلفانومتر ومفتاح ومغناطيس يتحرك على محور الملف">
+<defs><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#b5c8d4"/><stop offset=".4" stop-color="#fafcfe"/><stop offset="1" stop-color="#94b0c4"/></linearGradient><marker id="tip" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#cc5126"/></marker></defs>
+<path d="M28 106H797" stroke="#b8cbd7" stroke-width="2" stroke-dasharray="7 8"/>
+<g id="coil">
+<path d="M25 142V239H51M92 239H243V142" stroke="#173450" stroke-width="5" fill="none"/>
+<path d="M25 66H243A14 40 0 0 1 243 146H25A14 40 0 0 1 25 66" fill="url(#metal)" stroke="#163b54" stroke-width="2.5"/>
+<ellipse cx="243" cy="106" rx="14" ry="40" fill="#fff" stroke="#163b54" stroke-width="3"/>
+<g id="wire" stroke="#00756e" fill="none" stroke-width="6"></g>
+<text x="218" y="39" id="face"></text>
+<circle cx="51" cy="239" r="6" fill="#163b54"/><circle cx="92" cy="239" r="6" fill="#163b54"/><path id="switch" d="M51 239H92" stroke="#d3572e" stroke-width="6" stroke-linecap="round"/>
+<circle cx="161" cy="239" r="61" fill="#f7fafc" stroke="#173450" stroke-width="4"/>
+<path d="M117 228Q161 168 205 228" stroke="#6888a0" stroke-width="2" fill="none"/>
+<text x="161" y="199" style="font-size:14px">0</text><text x="202" y="246">+</text><text x="119" y="246">−</text>
+<text x="161" y="286">G</text><path id="needle" d="M161 252V205" stroke="#ce4824" stroke-width="5" stroke-linecap="round"/><circle cx="161" cy="252" r="6" fill="#ce4824"/>
+<path id="ca" stroke="#cc5126" stroke-width="4" marker-end="url(#tip)"/></g>
+<g id="mag"><rect id="near" width="94" height="64" y="74" fill="#ae403b"/><rect id="far" x="94" width="94" height="64" y="74" fill="#246996"/><text id="np" x="47" y="117" style="fill:white;font-size:32px">N</text><text id="fp" x="141" y="117" style="fill:white;font-size:32px">S</text>
+<path id="ma" stroke="#cc5126" stroke-width="4" marker-end="url(#tip)"/></g>
+<g transform="translate(666 240)"><circle r="48" stroke="#00756e" stroke-width="5" fill="#e4f5f2"/><text id="letter" y="9" style="font-size:26px">—</text><path id="turn" fill="none" stroke="#cc5126" stroke-width="4" marker-end="url(#tip)"/></g>
+</svg>
+<aside><div><small>مقدار الفيض</small><strong id="flux"></strong></div><div><small>الجهد المستحث</small><strong id="emf"></strong></div><div><small>التيار من جهة المغناطيس</small><strong id="current"></strong></div></aside>
+<div id="why" role="status"></div>
+<div class="controls">
+<label>الحركة على محور الملف<select id="mode"><option value="m">المغناطيس وحده</option><option value="c">الملف وحده</option><option value="both">في اتجاهين متضادين</option><option value="same">معًا بنفس السرعة</option></select></label>
+<label>سرعة الجسم المتحرك <div class="line"><input id="speed" dir="ltr" type="range" min="1" max="3" value="2" step="1" aria-label="سرعة الجسم"><bdi id="sv">2v</bdi></div></label>
+<div class="btns"><button id="go" class="primary">تقريب</button><button id="back" class="primary">إبعاد</button><button id="stop">تثبيت</button><button id="reset">إعادة التجربة</button></div>
+<button id="flip">تبديل القطب إلى S</button><button id="cut">فتح الدائرة</button>
+</div></section>
+<small class="sub">الحلقة الصغيرة أسفل اليمين تمثّل وجه الملف كما تراه من جهة المغناطيس. اعتبرنا انحراف المؤشر لليمين موجبًا عند دوران التيار عكس عقارب الساعة. الانحراف نوعي، ويتوقف اتجاهه الفعلي على توصيل الجهاز.</small>
+<details><summary>ثلاث تجارب للمناقشة</summary><ol><li>قرّب الشمال ثم ثبّته. لماذا يستقر المؤشر عند الصفر مع بقاء الفيض؟</li><li>اختر «معًا بنفس السرعة». ما الفرق بين سرعة الجسمين وسرعة تغيّر المسافة بينهما؟</li><li>افتح الدائرة وكرّر الاقتراب. قارن بين الجهد والتيار، ثم أغلق الدائرة وكرّر الحركة نفسها.</li></ol><p>كل تغيير للقطب أو نمط الحركة يبدأ تجربة مستقلة من وضع البداية. فتح الدائرة أو غلقها هنا يغيّر مسار التيار فقط. نهمل الحث الذاتي وزمن استجابة المؤشر.</p></details></main>
+<script>
+const $=id=>document.getElementById(id), put=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s}, at=(id,k,v)=>$(id).setAttribute(k,v);
+let x=72,y=489,dir=0,north=true,closed=true,last=0,limit=false;
+for(let i=0;i<8;i++)$('wire').innerHTML+='<path d="M'+(23+i*26)+' 66q8 -14 14 3l20 75q4 10 9 1"/>';
+function start(d=0){x=72;y=489;dir=d;limit=false;draw()}
+function arrow(id,c,v){at(id,'d',v?'M'+(c-37*v)+' 34h'+74*v:'')}
+function draw(dt=0){
+ const mode=$('mode').value, same=mode==='same',s=+$('speed').value;
+ let a=mode==='m'?0:dir,b=mode==='c'?0:same?dir:-dir;
+ const gap=y-x-257, d=dt*22*s;
+ let move=Math.min(d,a<0?x-4:999,b>0?624-y:999,a>0?314-x:999,a>b?(gap-20)/(a-b):999);
+ x+=a*move;y+=b*move;
+ if(move<d-1e-6&&dir){limit=true;dir=a=b=0}
+ const delta=a-b,sign=Math.sign(delta)*(north?1:-1),I=closed?sign:0;
+ const deflection=I*Math.abs(delta)*s*9*Math.pow(208/(y-x-257+188),2);
+ at('coil','transform','translate('+x+' 0)');at('mag','transform','translate('+y+' 0)');
+ at('needle','transform','rotate('+deflection+' 161 252)');arrow('ca',99,a);arrow('ma',94,b);
+ at('switch','d',closed?'M51 239H92':'M51 239L87 207');
+ at('near','fill',north?'#ae403b':'#246996');at('far','fill',north?'#246996':'#ae403b');
+ put('np',north?'N':'S');put('fp',north?'S':'N');put('face',I>0?'N':I<0?'S':'');put('letter',I>0?'N':I<0?'S':'—');
+ at('turn','d',I>0?'M48 0A48 48 0 0 0 -47 -9':I<0?'M-48 0A48 48 0 0 1 47 -9':'');
+ put('flux',delta>0?'يزداد':delta<0?'يقل':'ثابت');put('emf',delta?'يتولّد':'صفر');put('current',I>0?'عكس الساعة':I<0?'مع الساعة':'لا يمر');
+ put('cc',closed?'الدائرة مغلقة':'الدائرة مفتوحة');put('pole',north?'القطب المواجه شمالي':'القطب المواجه جنوبي');
+ put('sv',s===1?'v':s+'v');put('flip','تبديل القطب إلى '+(north?'S':'N'));put('cut',closed?'فتح الدائرة':'غلق الدائرة');
+ put('go',same?'حركة لليمين':'تقريب');put('back',same?'حركة لليسار':'إبعاد');
+ put('state',!dir?limit?'نهاية المسار':'سكون':same?'حركة مشتركة':dir>0?'اقتراب':'ابتعاد');
+ put('why',!dir?(limit?'انتهت الحركة. اعكس اتجاهها أو أعد التجربة. ':'')+'الفيض ثابت، فتكون قراءة المؤشر صفرًا.':same?'يتحرك الجسمان معًا وتثبت المسافة بينهما، فيثبت الفيض.':!closed?'يتغيّر الفيض فيتولّد جهد، ويمنع المفتاح المفتوح مرور التيار.':(delta>0?'يقاوم الملف زيادة الفيض فيصدّ القطب المقترب. ':'يقاوم الملف نقص الفيض فيجذب القطب المبتعد. ')+(I>0?'الوجه القريب شمالي.':'الوجه القريب جنوبي.'));
+ for(const [id,v] of [['go',1],['back',-1],['stop',0]]){$(id).className=v===dir?'active':v?'primary':''}
+}
+$('mode').onchange=()=>start();$('speed').oninput=()=>draw();$('flip').onclick=()=>{north=!north;start()};$('cut').onclick=()=>{closed=!closed;draw()};
+$('reset').onclick=()=>{north=closed=true;$('mode').value='m';$('speed').value=2;start()};
+for(const [id,d] of [['go',1],['back',-1],['stop',0]])$(id).onclick=()=>{limit=false;dir=d;draw()};
+function frame(t){if(dir)draw(Math.min((t-last)/1000,.05));last=t;requestAnimationFrame(frame)}
+draw();requestAnimationFrame(frame)
+</script></html>
