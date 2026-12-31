@@ -15,11 +15,22 @@ async function home(){
  for(const [key,title] of Object.entries(areas)){
  const box=el(main,'article');el(box,'h2',title);
  if(key==='lab'){
-   el(box,'h3','المحاضرة الأولى');
-   for(const [name,file] of [['معمل فاراداي','faraday'],['معمل اللمبة والملف','emf']]){
+   const labs=[
+     ['المحاضرة الأولى',[
+       ['معمل فاراداي','./ch03-l01-faraday.html'],
+       ['معمل اللمبة والملف','./ch03-l01-emf.html']
+     ]],
+     ['المحاضرة الثانية',[
+       ['معمل السلك المتحرك (الساق)','https://yr-physics-rod.satiny-star-7170.chatgpt.site/?utm_source=platform']
+     ]]
+   ];
+   for(const [lesson,links] of labs){
+    el(box,'h3',lesson);
+    for(const [name,href] of links){
      const a=el(box,'a',name+' ↗');
-     a.href='./ch03-l01-'+file+'.html';a.target='_blank';a.rel='noopener';
+     a.href=href;a.target='_blank';a.rel='noopener noreferrer';
      a.style.cssText='display:block;padding:14px;margin:8px 0;border-radius:12px;background:#006d6e;color:white;font-weight:bold;text-align:center';
+    }
    }
  }
  const rows=items.filter(i=>i.area===key);
